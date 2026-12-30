@@ -22,6 +22,7 @@ canvas#c{display:block;position:fixed;inset:0;width:100%;height:100%}
 #hDeaths{opacity:.75}#hMotes{color:#ffe9a8}#hGrav{font-size:16px;opacity:.8}#hTime{opacity:.75}
 #pauseBtn{pointer-events:auto;cursor:pointer;padding:6px 10px;border:1px solid rgba(255,255,255,.3);border-radius:16px;font-size:11px;letter-spacing:.05em}
 #partw{display:flex;flex-direction:column;align-items:center;gap:4px;padding:5px 14px 6px;border-radius:14px;background:rgba(8,10,16,.55);border:1px solid rgba(255,255,255,.12)}
+.langsel{background:#14121c;border:1px solid #4a4458;color:#fff;border-radius:10px;padding:8px 10px;font:600 15px system-ui,sans-serif}
 .svin{background:#14121c;border:1px solid #4a4458;color:#fff;border-radius:10px;padding:8px 10px;font:600 15px system-ui,sans-serif;width:150px}
 #pwName{font-size:10px;letter-spacing:.22em;color:#ffd970}
 #pwPips{display:flex;gap:6px}#pwPips i{width:22px;height:4px;border-radius:2px;background:rgba(255,255,255,.18)}#pwPips i.on{background:#ffd970;box-shadow:0 0 8px #ffd970}#pwPips i.done{background:rgba(255,217,112,.55)}
@@ -180,6 +181,7 @@ h1.big span{display:inline-block;transition:transform .55s cubic-bezier(.5,-0.4,
   <span class="go ghost" id="sBack">Back</span></div></div>
 <div class="scr dim" id="pause"><div class="meta">Paused</div><h2 id="pTitle"></h2><div class="sub" id="pSub"></div>
   <div class="btnrow"><span class="go" id="pRes">Resume</span><span class="go ghost" id="pRetry">Back to checkpoint</span><span class="go gold" id="pWard">Wardrobe</span><span class="go ghost" id="pQuit">Save &amp; quit to map</span><span class="go ghost" id="pSet">Settings</span></div></div>
+<div class="scr solid" id="langScr"><div class="scroll"><h2 class="noTr">Language · Idioma · Langue · Sprache · Язык · 语言 · 言語 · 언어</h2><div id="langList" class="btnrow" style="flex-wrap:wrap;max-width:620px;margin:16px auto 0"></div></div></div>
 <div class="scr solid" id="devScr"><div class="scroll"><h2>What are you playing on?</h2>
   <div class="sub" style="margin:0">This sets the controls and the hints. You can change it later in Settings.</div>
   <div class="devs">
@@ -2858,7 +2860,7 @@ function atLi(){const a=SL.at||{li:0,cp:0};if(!a.id)a.id=OLD_ORDER[a.li]||(LEVEL
 
 // ================= SCREENS =================
 const $=id=>document.getElementById(id);
-const SCREENS=['devScr','survScr','title','slots','hub','shop','ward','lore','load','pause','result','ending','confirm','settings','editor'];
+const SCREENS=['langScr','devScr','survScr','title','slots','hub','shop','ward','lore','load','pause','result','ending','confirm','settings','editor'];
 function show(id){SCREENS.forEach(s=>$(s).classList.toggle('hide',s!==id));if(id){$('card').classList.remove('show');narrEl.style.opacity=0;toastEl.classList.remove('show');}document.body.classList.toggle('ingame',mode==='game'&&!id);$('hud').classList.toggle('hide',mode!=='game');}
 function el(tag,cls,html){const e=document.createElement(tag);if(cls)e.className=cls;if(html!==undefined)e.innerHTML=html;return e;}
 function onTap(e,fn){e.addEventListener('click',ev=>{ev.preventDefault();au();sfx('tap');fn(ev);});return e;}
@@ -3626,7 +3628,6 @@ function padPoll(){requestAnimationFrame(padPoll);let gp=null;try{const all=navi
 addEventListener('gamepadconnected',()=>{toast('Controller connected');if(!DEV&&$('devScr')&&!$('devScr').classList.contains('hide'))openDevice(null);});
 requestAnimationFrame(padPoll);
 window.__cube.PAD=PAD;window.__cube.applyDevice=applyDevice;window.__cube.navMove=navMove;window.__cube.navPress=navPress;
-if(!DEV)openDevice(null);
 // ================= MUSIC v0.21 =================
 // Generated background music: soft pads, plucked arpeggios, a slow bass and the odd bell, through a long
 // reverb and an echo, in the spirit of calm runner soundtracks. Nothing is sampled; every note is synthesized
@@ -3714,6 +3715,348 @@ if(/trader/i.test(location.hash)||window.__TRADER_TEST){window.__sandbox=1;SL=ne
   const pick={};for(const id of Object.keys(ACC)){const s=ACC[id].slot;if(!pick[s]&&['hat','cape','face','back'].includes(s))pick[s]=id;}SL.equip=Object.assign({cape:true},...Object.values(pick).map(id=>({[id]:true})));
   setTimeout(()=>{if(!DEV)applyDevice(HAS_TOUCH?'mobile':'pc');startLevel(LEVELS.findIndex(l=>l.id==='trader'),0);setTimeout(()=>toast('Trader test · nothing here is saved'),1200);},300);}
 window.__cube.wkStart=wkStart;window.__cube.wkReset=wkReset;
+// ================= LANGUAGES v0.25 =================
+// The interface, level and part names, bosses, attacks and pop-ups in 9 languages. Text on screen is
+// translated as it appears (a watcher on the page, and on the canvas's text calls), so new UI picks it up
+// automatically. Story narration, character lines and accessory names stay in English for now.
+const LANGS=[['en','English'],['es','Español'],['pt','Português'],['fr','Français'],['de','Deutsch'],['ru','Русский'],['zh','简体中文'],['ja','日本語'],['ko','한국어']];
+// columns: es | pt | fr | de | ru | zh | ja | ko
+const TR_RAW=`Play|Jugar|Jogar|Jouer|Spielen|Играть|开始|プレイ|플레이
+▶ Play|▶ Jugar|▶ Jogar|▶ Jouer|▶ Spielen|▶ Играть|▶ 开始|▶ プレイ|▶ 플레이
+Back|Atrás|Voltar|Retour|Zurück|Назад|返回|戻る|뒤로
+Next|Siguiente|Próximo|Suivant|Weiter|Далее|下一关|次へ|다음
+Map|Mapa|Mapa|Carte|Karte|Карта|地图|マップ|지도
+Shop|Tienda|Loja|Boutique|Laden|Магазин|商店|ショップ|상점
+Wardrobe|Vestuario|Guarda-roupa|Garde-robe|Kleiderschrank|Гардероб|衣橱|衣装部屋|옷장
+Lore|Historia|História|Histoire|Geschichte|Предания|传说|伝承|이야기
+Saves|Partidas|Saves|Sauvegardes|Spielstände|Сохранения|存档|セーブ|저장
+Settings|Ajustes|Configurações|Réglages|Einstellungen|Настройки|设置|設定|설정
+Sound|Sonido|Som|Son|Ton|Звук|声音|サウンド|소리
+All sound effects|Todos los efectos de sonido|Todos os efeitos sonoros|Tous les effets sonores|Alle Soundeffekte|Все звуковые эффекты|所有音效|すべての効果音|모든 효과음
+Volume|Volumen|Volume|Volume|Lautstärke|Громкость|音量|音量|볼륨
+Music|Música|Música|Musique|Musik|Музыка|音乐|音楽|음악
+Screen shake|Vibración de pantalla|Tremor de tela|Tremblement d'écran|Bildschirmwackeln|Тряска экрана|屏幕震动|画面の揺れ|화면 흔들림
+Hits, impacts, bosses|Golpes, impactos, jefes|Golpes, impactos, chefes|Coups, impacts, boss|Treffer, Einschläge, Bosse|Удары, столкновения, боссы|击中、冲击、首领|ヒット、衝撃、ボス|타격, 충돌, 보스
+Flashing effects|Destellos|Efeitos de flash|Effets de flash|Blitzeffekte|Вспышки|闪光效果|フラッシュ効果|번쩍임 효과
+White flashes on big moments|Destellos blancos en momentos clave|Flashes brancos em grandes momentos|Flashs blancs aux grands moments|Weiße Blitze bei großen Momenten|Белые вспышки в важные моменты|重要时刻的白色闪光|大事な場面の白いフラッシュ|중요한 순간의 흰 번쩍임
+Wacky moments|Momentos locos|Momentos malucos|Moments loufoques|Verrückte Momente|Безумные моменты|疯狂时刻|ハチャメチャな瞬間|엉뚱한 순간
+Rare ridiculous surprises in stages|Sorpresas absurdas y raras en las fases|Surpresas absurdas e raras nas fases|Surprises absurdes et rares dans les niveaux|Seltene, absurde Überraschungen in Levels|Редкие нелепые сюрпризы на уровнях|关卡中罕见的荒诞惊喜|ステージでたまに起こるおかしな出来事|스테이지의 드문 황당한 깜짝 이벤트
+Device|Dispositivo|Dispositivo|Appareil|Gerät|Устройство|设备|デバイス|기기
+Controls and on-screen hints|Controles y pistas en pantalla|Controles e dicas na tela|Commandes et aides à l'écran|Steuerung und Bildschirmhinweise|Управление и подсказки|操作与屏幕提示|操作と画面のヒント|조작과 화면 안내
+Language|Idioma|Idioma|Langue|Sprache|Язык|语言|言語|언어
+Text in menus and stages|Texto de menús y fases|Texto dos menus e fases|Texte des menus et niveaux|Text in Menüs und Levels|Текст меню и уровней|菜单与关卡文字|メニューとステージの文字|메뉴와 스테이지 텍스트
+On|Sí|Sim|Oui|An|Вкл|开|オン|켜짐
+Off|No|Não|Non|Aus|Выкл|关|オフ|꺼짐
+Audio: tap anything to start|Audio: toca cualquier cosa para empezar|Áudio: toque em qualquer coisa para iniciar|Audio : touchez n'importe où pour démarrer|Audio: Tippe irgendwo zum Starten|Звук: нажмите куда угодно|音频：点击任意处开始|音声：どこかをタップして開始|오디오: 아무 곳이나 탭하세요
+What are you playing on?|¿En qué estás jugando?|Onde você está jogando?|Sur quoi jouez-vous ?|Worauf spielst du?|На чём вы играете?|你用什么设备玩？|何でプレイしますか？|어떤 기기로 플레이하나요?
+This sets the controls and the hints. You can change it later in Settings.|Esto define los controles y las pistas. Puedes cambiarlo luego en Ajustes.|Isso define os controles e as dicas. Você pode mudar depois em Configurações.|Cela règle les commandes et les aides. Modifiable plus tard dans Réglages.|Das legt Steuerung und Hinweise fest. Später in den Einstellungen änderbar.|Это задаёт управление и подсказки. Можно изменить в настройках.|这会设置操作和提示。之后可在设置中更改。|操作とヒントが決まります。後で設定から変更できます。|조작과 안내가 정해집니다. 나중에 설정에서 바꿀 수 있어요.
+Computer|Ordenador|Computador|Ordinateur|Computer|Компьютер|电脑|パソコン|컴퓨터
+Mobile|Móvil|Celular|Mobile|Handy|Телефон|手机|スマホ|모바일
+Controller / handheld|Mando / portátil|Controle / portátil|Manette / portable|Controller / Handheld|Геймпад / портативная|手柄 / 掌机|コントローラー / 携帯機|컨트롤러 / 휴대용
+Keyboard: arrows to move, Space to jump, F to flip|Teclado: flechas para moverte, Espacio para saltar, F para girar|Teclado: setas para mover, Espaço para pular, F para virar|Clavier : flèches pour bouger, Espace pour sauter, F pour inverser|Tastatur: Pfeile zum Laufen, Leertaste zum Springen, F zum Drehen|Клавиатура: стрелки — бег, пробел — прыжок, F — переворот|键盘：方向键移动，空格跳跃，F 翻转|キーボード：矢印で移動、スペースでジャンプ、Fで反転|키보드: 방향키 이동, 스페이스 점프, F 뒤집기
+On-screen buttons to move, jump and flip|Botones en pantalla para moverte, saltar y girar|Botões na tela para mover, pular e virar|Boutons à l'écran pour bouger, sauter et inverser|Bildschirmtasten zum Laufen, Springen und Drehen|Кнопки на экране: бег, прыжок, переворот|屏幕按钮移动、跳跃、翻转|画面のボタンで移動・ジャンプ・反転|화면 버튼으로 이동, 점프, 뒤집기
+Gamepad or handheld PC: stick to move, A to jump, B to flip|Mando o PC portátil: stick para moverte, A para saltar, B para girar|Controle ou PC portátil: analógico para mover, A para pular, B para virar|Manette ou PC portable : stick pour bouger, A pour sauter, B pour inverser|Gamepad oder Handheld-PC: Stick zum Laufen, A zum Springen, B zum Drehen|Геймпад: стик — бег, A — прыжок, B — переворот|手柄或掌机：摇杆移动，A 跳跃，B 翻转|ゲームパッド：スティックで移動、Aでジャンプ、Bで反転|게임패드: 스틱 이동, A 점프, B 뒤집기
+LOOKS LIKE THIS ONE|PARECE ESTE|PARECE ESTE|SANS DOUTE CELUI-CI|WAHRSCHEINLICH DIESES|ПОХОЖЕ, ЭТО|应该是这个|たぶんこれ|이것 같아요
+CURRENT|ACTUAL|ATUAL|ACTUEL|AKTUELL|ТЕКУЩЕЕ|当前|現在|현재
+Choose a save|Elige una partida|Escolha um save|Choisissez une sauvegarde|Spielstand wählen|Выберите сохранение|选择存档|セーブを選択|저장 선택
+Paused|En pausa|Pausado|En pause|Pausiert|Пауза|已暂停|一時停止|일시정지
+Resume|Continuar|Continuar|Reprendre|Fortsetzen|Продолжить|继续|再開|계속
+Back to checkpoint|Volver al punto de control|Voltar ao checkpoint|Retour au point de contrôle|Zurück zum Checkpoint|К контрольной точке|回到检查点|チェックポイントへ|체크포인트로
+Save & quit to map|Guardar y volver al mapa|Salvar e voltar ao mapa|Sauver et revenir à la carte|Speichern & zur Karte|Сохранить и на карту|保存并返回地图|セーブしてマップへ|저장하고 지도로
+Area cleared|Zona superada|Área concluída|Zone terminée|Gebiet geschafft|Зона пройдена|区域完成|エリアクリア|구역 클리어
+Cleared|Superado|Concluído|Terminé|Geschafft|Пройдено|已通关|クリア|클리어
+Not cleared|Sin superar|Não concluído|Non terminé|Nicht geschafft|Не пройдено|未通关|未クリア|미클리어
+Locked|Bloqueado|Bloqueado|Verrouillé|Gesperrt|Закрыто|未解锁|ロック中|잠김
+Clear the previous boss|Vence al jefe anterior|Vença o chefe anterior|Battez le boss précédent|Besiege den vorherigen Boss|Победите предыдущего босса|击败上一个首领|前のボスを倒そう|이전 보스를 물리치세요
+Boss|Jefe|Chefe|Boss|Boss|Босс|首领|ボス|보스
+DEFEATED|DERROTADO|DERROTADO|VAINCU|BESIEGT|ПОВЕРЖЕН|已击败|撃破|격파
+Deaths|Muertes|Mortes|Morts|Tode|Смерти|死亡|ミス|사망
+Falls|Caídas|Quedas|Chutes|Stürze|Падения|失误|ミス|추락
+Time|Tiempo|Tempo|Temps|Zeit|Время|时间|タイム|시간
+Best|Mejor|Melhor|Record|Bestzeit|Рекорд|最佳|ベスト|최고
+BEST|MEJOR|MELHOR|RECORD|BESTZEIT|РЕКОРД|最佳|ベスト|최고
+Clears|Victorias|Vitórias|Victoires|Siege|Победы|通关|クリア数|클리어
+Wallet|Cartera|Carteira|Porte-monnaie|Geldbeutel|Кошелёк|钱包|財布|지갑
+complete|completado|completo|terminé|abgeschlossen|пройдено|完成|達成|완료
+secrets|secretos|segredos|secrets|Geheimnisse|секреты|秘密|秘密|비밀
+Accessories|Accesorios|Acessórios|Accessoires|Accessoires|Аксессуары|配饰|アクセサリー|액세서리
+Power-ups|Mejoras|Melhorias|Bonus|Power-ups|Усиления|强化道具|パワーアップ|파워업
+The Mote Shop|La tienda de motas|A loja de pontinhos|La boutique des grains|Der Funkelladen|Лавка искр|光点商店|モートショップ|빛조각 상점
+Not enough motes|No tienes motas suficientes|Pontinhos insuficientes|Pas assez de grains|Nicht genug Funken|Недостаточно искр|光点不足|モートが足りない|빛조각이 부족해요
+You own everything it could hold|Ya tienes todo lo que podía contener|Você já tem tudo o que ele guardava|Vous possédez déjà tout son contenu|Du besitzt schon alles daraus|У вас уже есть всё содержимое|里面的东西你都有了|中身はもう全部持っている|이미 전부 갖고 있어요
+Spare Shell cracked|El caparazón extra se rompió|A carapaça reserva rachou|La coque de secours s'est fendue|Ersatzhülle zerbrochen|Запасной панцирь треснул|备用外壳碎了|予備の殻が割れた|예비 껍질이 깨졌어요
+Turn your phone sideways for a wider view|Gira el móvil para ver más|Gire o celular para ver mais|Tournez le téléphone pour voir plus large|Dreh dein Handy für mehr Sicht|Поверните телефон для обзора шире|横屏视野更宽|横向きにすると広く見えます|가로로 돌리면 더 넓게 보여요
+TAP TO SKIP|TOCA PARA SALTAR|TOQUE PARA PULAR|TOUCHEZ POUR PASSER|TIPPEN ZUM ÜBERSPRINGEN|НАЖМИТЕ, ЧТОБЫ ПРОПУСТИТЬ|点击跳过|タップでスキップ|탭하여 건너뛰기
+THE NARRATOR SAYS|EL NARRADOR DICE|O NARRADOR DIZ|LE NARRATEUR DIT|DER ERZÄHLER SAGT|РАССКАЗЧИК ГОВОРИТ|旁白说|ナレーター曰く|내레이터의 말
+a small story about gravity|una pequeña historia sobre la gravedad|uma pequena história sobre a gravidade|une petite histoire de gravité|eine kleine Geschichte über Schwerkraft|маленькая история о гравитации|一个关于重力的小故事|重力をめぐる小さな物語|중력에 관한 작은 이야기
+JUMP|SALTA|PULA|SAUT|SPRUNG|ПРЫЖОК|跳|ジャンプ|점프
+FLIP|GIRA|VIRA|INVERSE|DREH|ПЕРЕВОРОТ|翻转|反転|뒤집기
+TAP ANYWHERE TO FLIP|TOCA DONDE SEA PARA GIRAR|TOQUE EM QUALQUER LUGAR PARA VIRAR|TOUCHEZ N'IMPORTE OÙ POUR INVERSER|TIPPE IRGENDWO ZUM DREHEN|НАЖМИТЕ КУДА УГОДНО ДЛЯ ПЕРЕВОРОТА|点击任意处翻转|どこかをタップで反転|아무 곳이나 탭해 뒤집기
+PRESS F OR SPACE TO FLIP|PULSA F O ESPACIO PARA GIRAR|APERTE F OU ESPAÇO PARA VIRAR|APPUYEZ SUR F OU ESPACE|DRÜCKE F ODER LEERTASTE ZUM DREHEN|НАЖМИТЕ F ИЛИ ПРОБЕЛ|按 F 或空格翻转|Fかスペースで反転|F나 스페이스로 뒤집기
+PRESS B TO FLIP|PULSA B PARA GIRAR|APERTE B PARA VIRAR|APPUYEZ SUR B POUR INVERSER|DRÜCKE B ZUM DREHEN|НАЖМИТЕ B ДЛЯ ПЕРЕВОРОТА|按 B 翻转|Bで反転|B로 뒤집기
+← → move · Space jump · F flip · Esc pause|← → moverse · Espacio saltar · F girar · Esc pausa|← → mover · Espaço pular · F virar · Esc pausa|← → bouger · Espace sauter · F inverser · Échap pause|← → laufen · Leertaste springen · F drehen · Esc Pause|← → бег · Пробел прыжок · F переворот · Esc пауза|← → 移动 · 空格 跳跃 · F 翻转 · Esc 暂停|← → 移動 · スペース ジャンプ · F 反転 · Esc 一時停止|← → 이동 · 스페이스 점프 · F 뒤집기 · Esc 일시정지
+Stick or D-pad move · Ⓐ jump · Ⓑ flip · ☰ pause|Stick o cruceta moverse · Ⓐ saltar · Ⓑ girar · ☰ pausa|Analógico ou direcional mover · Ⓐ pular · Ⓑ virar · ☰ pausa|Stick ou croix bouger · Ⓐ sauter · Ⓑ inverser · ☰ pause|Stick oder Steuerkreuz laufen · Ⓐ springen · Ⓑ drehen · ☰ Pause|Стик или крестовина бег · Ⓐ прыжок · Ⓑ переворот · ☰ пауза|摇杆或方向键移动 · Ⓐ 跳跃 · Ⓑ 翻转 · ☰ 暂停|スティックか十字キーで移動 · Ⓐ ジャンプ · Ⓑ 反転 · ☰ 一時停止|스틱/방향키 이동 · Ⓐ 점프 · Ⓑ 뒤집기 · ☰ 일시정지
+Controller connected|Mando conectado|Controle conectado|Manette connectée|Controller verbunden|Геймпад подключён|手柄已连接|コントローラー接続|컨트롤러 연결됨
+Level Designer|Editor de niveles|Editor de fases|Éditeur de niveaux|Level-Editor|Редактор уровней|关卡编辑器|レベルエディター|레벨 디자이너
+Levels|Niveles|Fases|Niveaux|Levels|Уровни|关卡|レベル|레벨
+My levels|Mis niveles|Minhas fases|Mes niveaux|Meine Levels|Мои уровни|我的关卡|マイレベル|내 레벨
+New level|Nuevo nivel|Nova fase|Nouveau niveau|Neues Level|Новый уровень|新关卡|新しいレベル|새 레벨
+Playtest|Probar|Testar|Tester|Testen|Тест|试玩|テストプレイ|테스트
+Save|Guardar|Salvar|Sauver|Speichern|Сохранить|保存|保存|저장
+Share|Compartir|Compartilhar|Partager|Teilen|Поделиться|分享|共有|공유
+Delete|Borrar|Excluir|Supprimer|Löschen|Удалить|删除|削除|삭제
+Clear|Vaciar|Limpar|Vider|Leeren|Очистить|清空|クリア|비우기
+Cancel|Cancelar|Cancelar|Annuler|Abbrechen|Отмена|取消|キャンセル|취소
+Close|Cerrar|Fechar|Fermer|Schließen|Закрыть|关闭|閉じる|닫기
+Browse|Explorar|Explorar|Parcourir|Durchsuchen|Обзор|浏览|見る|둘러보기
+Zoom|Zoom|Zoom|Zoom|Zoom|Масштаб|缩放|ズーム|확대
+Paste a code|Pega un código|Cole um código|Collez un code|Code einfügen|Вставьте код|粘贴代码|コードを貼り付け|코드 붙여넣기
+That code didn’t work|Ese código no funcionó|Esse código não funcionou|Ce code n'a pas marché|Der Code hat nicht funktioniert|Код не подошёл|代码无效|そのコードは使えません|그 코드는 안 돼요
+Level code copied · send it to a friend|Código copiado · envíaselo a un amigo|Código copiado · mande para um amigo|Code copié · envoyez-le à un ami|Code kopiert · schick ihn einem Freund|Код скопирован · отправьте другу|代码已复制 · 发给朋友吧|コードをコピー · 友だちに送ろう|코드 복사됨 · 친구에게 보내요
+Drag to look around, then pick a tool|Arrastra para mirar y elige una herramienta|Arraste para olhar e escolha uma ferramenta|Glissez pour regarder, puis choisissez un outil|Ziehen zum Umsehen, dann Werkzeug wählen|Перетащите для обзора и выберите инструмент|拖动查看，然后选择工具|ドラッグで見回してツールを選ぼう|드래그해서 둘러보고 도구를 고르세요
+Nothing to undo|Nada que deshacer|Nada para desfazer|Rien à annuler|Nichts zum Rückgängigmachen|Нечего отменять|没有可撤销的|元に戻すものはありません|되돌릴 것이 없어요
+Could not save on this device|No se pudo guardar en este dispositivo|Não foi possível salvar neste aparelho|Impossible de sauver sur cet appareil|Speichern auf diesem Gerät nicht möglich|Не удалось сохранить на устройстве|无法在此设备保存|この端末に保存できません|이 기기에 저장할 수 없어요
+Survival|Supervivencia|Sobrevivência|Survie|Überleben|Выживание|生存|サバイバル|서바이벌
+Rising lava, bullet walls and boss attacks in one arena. Survive as long as you can. Online, the last cube standing wins.|Lava que sube, muros de balas y ataques de jefes en una arena. Aguanta todo lo que puedas. En línea, gana el último cubo en pie.|Lava subindo, paredes de balas e ataques de chefes numa arena. Sobreviva o máximo que puder. Online, vence o último cubo de pé.|Lave montante, murs de balles et attaques de boss dans une arène. Tenez le plus longtemps possible. En ligne, le dernier cube debout gagne.|Steigende Lava, Kugelwände und Bossangriffe in einer Arena. Überlebe so lange du kannst. Online gewinnt der letzte Würfel.|Поднимающаяся лава, стены пуль и атаки боссов на одной арене. Продержитесь как можно дольше. Онлайн побеждает последний куб.|上涨的岩浆、弹幕墙和首领攻击齐聚一个竞技场。尽量活下去。联机时最后存活的方块获胜。|せり上がる溶岩、弾の壁、ボスの攻撃が一つのアリーナに。できるだけ生き残ろう。オンラインでは最後まで残ったキューブの勝ち。|차오르는 용암, 총알 벽, 보스 공격이 한 경기장에. 최대한 오래 버티세요. 온라인에선 마지막까지 남은 큐브가 승리.
+Your name|Tu nombre|Seu nome|Votre nom|Dein Name|Ваше имя|你的名字|名前|이름
+Shown above your cube online|Se muestra sobre tu cubo en línea|Aparece acima do seu cubo online|Affiché au-dessus de votre cube en ligne|Wird online über deinem Würfel angezeigt|Видно над вашим кубом онлайн|联机时显示在方块上方|オンラインでキューブの上に表示|온라인에서 큐브 위에 표시
+Play solo|Jugar solo|Jogar sozinho|Jouer seul|Allein spielen|Играть одному|单人游戏|ひとりで遊ぶ|혼자 하기
+Host a room|Crear sala|Criar sala|Créer un salon|Raum eröffnen|Создать комнату|创建房间|ルームを作る|방 만들기
+Join a room|Unirse a una sala|Entrar numa sala|Rejoindre un salon|Raum beitreten|Войти в комнату|加入房间|ルームに参加|방 참가
+Type the host's 4-letter code|Escribe el código de 4 letras del anfitrión|Digite o código de 4 letras do anfitrião|Tapez le code à 4 lettres de l'hôte|Gib den 4-stelligen Code des Hosts ein|Введите 4-буквенный код хозяина|输入房主的4位代码|ホストの4文字コードを入力|방장의 4자리 코드 입력
+Join|Unirse|Entrar|Rejoindre|Beitreten|Войти|加入|参加|참가
+Room code|Código de sala|Código da sala|Code du salon|Raumcode|Код комнаты|房间代码|ルームコード|방 코드
+Start|Empezar|Começar|Démarrer|Start|Старт|开始|スタート|시작
+Leave room|Salir de la sala|Sair da sala|Quitter le salon|Raum verlassen|Покинуть комнату|离开房间|ルームを出る|방 나가기
+Host|Anfitrión|Anfitrião|Hôte|Host|Хозяин|房主|ホスト|방장
+Solo|Solo|Sozinho|Solo|Allein|Соло|单人|ソロ|솔로
+Room|Sala|Sala|Salon|Raum|Комната|房间|ルーム|방
+Try again|Otra vez|Tentar de novo|Réessayer|Nochmal|Ещё раз|再试一次|もう一度|다시 하기
+Back to the room|Volver a la sala|Voltar à sala|Retour au salon|Zurück zum Raum|Вернуться в комнату|返回房间|ルームに戻る|방으로 돌아가기
+Last cube standing|Último cubo en pie|Último cubo de pé|Dernier cube debout|Letzter Würfel|Последний куб|最后的方块|最後のキューブ|최후의 큐브
+Waiting for at least one more player|Esperando al menos a otro jugador|Esperando pelo menos mais um jogador|En attente d'au moins un autre joueur|Warte auf mindestens einen Spieler|Ждём хотя бы ещё одного игрока|等待至少一名玩家|もう一人を待っています|한 명 더 기다리는 중
+The host left the room.|El anfitrión salió de la sala.|O anfitrião saiu da sala.|L'hôte a quitté le salon.|Der Host hat den Raum verlassen.|Хозяин покинул комнату.|房主离开了房间。|ホストが退出しました。|방장이 나갔어요.
+Room open. Share the code.|Sala abierta. Comparte el código.|Sala aberta. Compartilhe o código.|Salon ouvert. Partagez le code.|Raum offen. Teile den Code.|Комната открыта. Поделитесь кодом.|房间已开。分享代码吧。|ルームを開きました。コードを共有しよう。|방이 열렸어요. 코드를 공유하세요.
+Opening a room…|Abriendo sala…|Abrindo sala…|Ouverture du salon…|Raum wird geöffnet…|Открываем комнату…|正在开房间…|ルームを開いています…|방을 여는 중…
+STILL IN|SIGUEN|AINDA NO JOGO|ENCORE EN LICE|NOCH DRIN|ЕЩЁ В ИГРЕ|仍在场|残り|생존
+You are out. Watching the others…|Estás fuera. Mirando a los demás…|Você saiu. Assistindo os outros…|Vous êtes éliminé. Vous regardez les autres…|Du bist raus. Du schaust zu…|Вы выбыли. Смотрим на остальных…|你出局了，正在观战…|脱落。ほかの人を観戦中…|탈락. 다른 사람을 관전 중…
+LAVA RISING|LA LAVA SUBE|A LAVA ESTÁ SUBINDO|LA LAVE MONTE|LAVA STEIGT|ЛАВА ПОДНИМАЕТСЯ|岩浆上涨|溶岩が上昇|용암 상승
+LAVA FROM ABOVE|LAVA DESDE ARRIBA|LAVA DE CIMA|LAVE PAR LE HAUT|LAVA VON OBEN|ЛАВА СВЕРХУ|岩浆从上方|上から溶岩|위에서 용암
+INCOMING|¡QUE VIENE!|LÁ VEM!|ÇA ARRIVE|ACHTUNG|ЛЕТИТ!|来了|来るぞ|온다
+CROSSFIRE|FUEGO CRUZADO|FOGO CRUZADO|FEUX CROISÉS|KREUZFEUER|ПЕРЕКРЁСТНЫЙ ОГОНЬ|交叉火力|十字砲火|교차 사격
+Boss Rush|Desafío de jefes|Desafio de chefes|Défi des boss|Boss-Ansturm|Битва с боссами|首领连战|ボスラッシュ|보스 러시
+Boss Rush cleared|Desafío de jefes superado|Desafio de chefes concluído|Défi des boss terminé|Boss-Ansturm geschafft|Битва с боссами пройдена|首领连战完成|ボスラッシュ制覇|보스 러시 클리어
+Run it again|Repetir|De novo|Recommencer|Nochmal|Ещё раз|再来一次|もう一回|다시 달리기
+BOSS RUSH · ELEVEN BOSSES, ONE RUN|DESAFÍO DE JEFES · ONCE JEFES, UNA CARRERA|DESAFIO DE CHEFES · ONZE CHEFES, UMA CORRIDA|DÉFI DES BOSS · ONZE BOSS, UNE COURSE|BOSS-ANSTURM · ELF BOSSE, EIN LAUF|БИТВА С БОССАМИ · ОДИННАДЦАТЬ БОССОВ ЗА ЗАБЕГ|首领连战 · 十一个首领，一次跑完|ボスラッシュ · 11体のボスを一気に|보스 러시 · 보스 11마리, 한 번에
+BOSS|JEFE|CHEFE|BOSS|BOSS|БОСС|首领|ボス|보스
+AREA|ZONA|ÁREA|ZONE|GEBIET|ЗОНА|区域|エリア|구역
+OF|DE|DE|SUR|VON|ИЗ|/|/|/
+PART|PARTE|PARTE|PARTIE|TEIL|ЧАСТЬ|部分|パート|파트
+RUN|CORRE|CORRA|COURS|LAUF|БЕГИ|快跑|走れ|달려
+AHEAD|DELANTE|À FRENTE|DEVANT|VORAUS|ВПЕРЕДИ|前方|先|앞
+Core shattered|Núcleo destrozado|Núcleo destruído|Cœur brisé|Kern zerstört|Ядро разбито|核心粉碎|コア破壊|코어 파괴
+Open for business|Abierto al público|Aberto para negócios|Ouvert aux affaires|Geöffnet|Открыто|营业中|営業中|영업 중
+The Trader stole everything!|¡El Mercader lo robó todo!|O Mercador roubou tudo!|Le Marchand a tout volé !|Der Händler hat alles gestohlen!|Торговец всё украл!|商人偷走了一切！|商人に全部盗まれた！|상인이 전부 훔쳐갔다!
+You got your stuff back!|¡Recuperaste tus cosas!|Você recuperou suas coisas!|Vous avez récupéré vos affaires !|Du hast dein Zeug zurück!|Вы вернули свои вещи!|东西都拿回来了！|持ち物を取り返した！|물건을 되찾았다!
+He got away! He’s waiting at the checkpoint.|¡Se escapó! Te espera en el punto de control.|Ele fugiu! Está esperando no checkpoint.|Il s'est enfui ! Il attend au point de contrôle.|Er ist entkommen! Er wartet am Checkpoint.|Он сбежал! Ждёт на контрольной точке.|他跑了！在检查点等你。|逃げられた！チェックポイントで待っている。|도망쳤다! 체크포인트에서 기다리고 있어요.
+Trader test · nothing here is saved|Prueba del Mercader · aquí no se guarda nada|Teste do Mercador · nada aqui é salvo|Test du Marchand · rien n'est sauvegardé|Händler-Test · hier wird nichts gespeichert|Тест Торговца · ничего не сохраняется|商人测试 · 不会保存任何内容|商人テスト · ここでは保存されません|상인 테스트 · 저장되지 않아요
+A RUBBER DUCK?|¿UN PATITO DE GOMA?|UM PATINHO DE BORRACHA?|UN CANARD EN PLASTIQUE ?|EINE GUMMIENTE?|РЕЗИНОВАЯ УТКА?|橡皮鸭？|アヒルのおもちゃ？|고무 오리?
+IT IS RAINING HATS|LLUEVEN SOMBREROS|ESTÁ CHOVENDO CHAPÉUS|IL PLEUT DES CHAPEAUX|ES REGNET HÜTE|ИДЁТ ДОЖДЬ ИЗ ШЛЯП|天上下帽子了|帽子が降ってきた|모자 비가 내린다
+IT IS RAINING FISH|LLUEVEN PECES|ESTÁ CHOVENDO PEIXE|IL PLEUT DES POISSONS|ES REGNET FISCHE|ИДЁТ ДОЖДЬ ИЗ РЫБЫ|天上下鱼了|魚が降ってきた|물고기 비가 내린다
+COWS. FROM THE SKY.|VACAS. DEL CIELO.|VACAS. DO CÉU.|DES VACHES. DU CIEL.|KÜHE. VOM HIMMEL.|КОРОВЫ. С НЕБА.|牛。从天而降。|牛。空から。|소. 하늘에서.
+DISCO|DISCOTECA|DISCOTECA|DISCO|DISCO|ДИСКОТЕКА|迪斯科|ディスコ|디스코
+THE FLOOR IS TRAMPOLINE|EL SUELO ES UN TRAMPOLÍN|O CHÃO É CAMA ELÁSTICA|LE SOL EST UN TRAMPOLINE|DER BODEN IST TRAMPOLIN|ПОЛ — ЭТО БАТУТ|地板是蹦床|床はトランポリン|바닥은 트램펄린
+AUSTRALIA MODE|MODO AUSTRALIA|MODO AUSTRÁLIA|MODE AUSTRALIE|AUSTRALIEN-MODUS|РЕЖИМ АВСТРАЛИИ|澳大利亚模式|オーストラリアモード|호주 모드
+S L O W   M O T I O N|C Á M A R A   L E N T A|C Â M E R A   L E N T A|R A L E N T I|Z E I T L U P E|З А М Е Д Л Е Н И Е|慢 动 作|ス ロ ー モ ー シ ョ ン|슬 로 모 션
+WHICH ONE IS REAL|¿CUÁL ES EL DE VERDAD?|QUAL É O DE VERDADE?|LEQUEL EST LE VRAI ?|WELCHER IST ECHT?|КАКОЙ НАСТОЯЩИЙ?|哪个是真的|本物はどれ|진짜는 누구
+DISTINGUISHED|DISTINGUIDO|DISTINTO|DISTINGUÉ|VORNEHM|ИЗЫСКАННО|绅士风度|ダンディ|품격 있게
+THE END|FIN|FIM|FIN|ENDE|КОНЕЦ|剧终|おしまい|끝
+...just kidding. He is getting away!|...es broma. ¡Que se escapa!|...brincadeira. Ele está fugindo!|...je plaisante. Il s'enfuit !|...nur ein Scherz. Er haut ab!|...шутка. Он убегает!|……开玩笑的。他要跑了！|……なんてね。逃げられるぞ！|...농담이에요. 도망가고 있어요!
+SCRAP DROP|LLUVIA DE CHATARRA|QUEDA DE SUCATA|CHUTE DE FERRAILLE|SCHROTTREGEN|ПАДЕНИЕ ЛОМА|废料坠落|スクラップ落とし|고철 낙하
+PISTON STAMP|PISTÓN APLASTANTE|PISÃO DE PISTÃO|COUP DE PISTON|KOLBENSTAMPFER|УДАР ПОРШНЯ|活塞踩踏|ピストンスタンプ|피스톤 압착
+GEAR ROLL|ENGRANAJE RODANTE|ENGRENAGEM ROLANTE|ROUE DENTÉE|ZAHNRADROLLE|КАТЯЩАЯСЯ ШЕСТЕРНЯ|齿轮滚动|ギアローリング|톱니 굴리기
+GRAVITY MAGNET|IMÁN DE GRAVEDAD|ÍMÃ DE GRAVIDADE|AIMANT DE GRAVITÉ|SCHWERKRAFTMAGNET|ГРАВИМАГНИТ|重力磁铁|重力マグネット|중력 자석
+THE PRESS|LA PRENSA|A PRENSA|LA PRESSE|DIE PRESSE|ПРЕСС|压机|プレス|프레스
+RUST RAIN|LLUVIA DE ÓXIDO|CHUVA DE FERRUGEM|PLUIE DE ROUILLE|ROSTREGEN|РЖАВЫЙ ДОЖДЬ|锈雨|サビの雨|녹 비
+SEIZED PISTONS|PISTONES ATASCADOS|PISTÕES TRAVADOS|PISTONS GRIPPÉS|FESTGEFRESSENE KOLBEN|ЗАКЛИНИВШИЕ ПОРШНИ|卡死的活塞|固着ピストン|녹슨 피스톤
+LOOSE COG|ENGRANAJE SUELTO|ENGRENAGEM SOLTA|ROUAGE DESSERRÉ|LOSES ZAHNRAD|СОРВАННАЯ ШЕСТЕРНЯ|松脱齿轮|外れた歯車|빠진 톱니
+SCRAP RAIN|LLUVIA DE CHATARRA|CHUVA DE SUCATA|PLUIE DE FERRAILLE|SCHROTTREGEN|ДОЖДЬ ИЗ ЛОМА|废料雨|スクラップの雨|고철 비
+OIL SLICK|MANCHA DE ACEITE|MANCHA DE ÓLEO|NAPPE D'HUILE|ÖLTEPPICH|МАСЛЯНОЕ ПЯТНО|油渍|オイルだまり|기름 웅덩이
+THORN BURST|ESTALLIDO DE ESPINAS|EXPLOSÃO DE ESPINHOS|ÉCLAT D'ÉPINES|DORNENEXPLOSION|ВЗРЫВ ШИПОВ|荆棘爆发|トゲの炸裂|가시 폭발
+ROOT WAVE|OLA DE RAÍCES|ONDA DE RAÍZES|VAGUE DE RACINES|WURZELWELLE|ВОЛНА КОРНЕЙ|根须浪|根の波|뿌리 파도
+VINE LASH|LATIGAZO DE ENREDADERA|CHICOTADA DE CIPÓ|COUP DE LIANE|RANKENPEITSCHE|УДАР ЛОЗОЙ|藤鞭|ツタの鞭|덩굴 채찍
+ROOT SNARE|TRAMPA DE RAÍCES|ARMADILHA DE RAÍZES|PIÈGE DE RACINES|WURZELSCHLINGE|КОРНЕВАЯ ЛОВУШКА|根须陷阱|根の罠|뿌리 덫
+THORN VOLLEY|LLUVIA DE ESPINAS|RAJADA DE ESPINHOS|SALVE D'ÉPINES|DORNENSALVE|ЗАЛП ШИПОВ|荆棘齐射|トゲの一斉射|가시 일제 사격
+GUST|RÁFAGA|RAJADA|BOURRASQUE|WINDSTOSS|ПОРЫВ|狂风|突風|돌풍
+ROCKFALL|DERRUMBE|DESLIZAMENTO|CHUTE DE PIERRES|STEINSCHLAG|КАМНЕПАД|落石|落石|낙석
+ROCK DROP|CAÍDA DE ROCA|QUEDA DE ROCHA|CHUTE DE ROCHER|FELSABWURF|БРОСОК КАМНЯ|投石|岩落とし|바위 낙하
+TALON DIVE|PICADO DE GARRAS|MERGULHO DE GARRAS|PIQUÉ DES SERRES|KRALLENSTURZ|ПИКЕ КОГТЯМИ|利爪俯冲|爪のダイブ|발톱 강하
+CLIFF SWOOP|VUELO RASANTE|RASANTE DO PENHASCO|PIQUÉ DE FALAISE|KLIPPENSTURZ|ВИРАЖ СО СКАЛЫ|悬崖掠袭|崖からの急降下|절벽 활강
+SPORE CLOUD|NUBE DE ESPORAS|NUVEM DE ESPOROS|NUAGE DE SPORES|SPORENWOLKE|ОБЛАКО СПОР|孢子云|胞子の雲|포자 구름
+MUSHROOM BLOOM|BROTE DE SETAS|FLORADA DE COGUMELOS|FLORAISON DE CHAMPIGNONS|PILZBLÜTE|ГРИБНОЙ РАСЦВЕТ|蘑菇绽放|キノコの開花|버섯 개화
+ANTLER CHARGE|CARGA DE CUERNOS|INVESTIDA DE CHIFRES|CHARGE DES BOIS|GEWEIHANGRIFF|РЫВОК РОГАМИ|鹿角冲锋|角の突進|뿔 돌진
+BUBBLE TRAP|TRAMPA DE BURBUJAS|ARMADILHA DE BOLHAS|PIÈGE À BULLES|BLASENFALLE|ПУЗЫРЬ-ЛОВУШКА|泡泡陷阱|泡の罠|거품 덫
+PINCER|PINZA|PINÇA|PINCE|ZANGE|КЛЕШНЯ|钳击|ハサミ|집게
+CLAW SNAP|CHASQUIDO DE PINZA|ESTALO DE GARRA|CLAQUE DE PINCE|SCHERENSCHNAPPER|ЩЕЛЧОК КЛЕШНИ|钳子猛夹|ハサミばさみ|집게 찰칵
+CLAW SLAM|GOLPE DE PINZA|GOLPE DE GARRA|COUP DE PINCE|SCHERENHIEB|УДАР КЛЕШНЁЙ|钳子猛击|ハサミの一撃|집게 강타
+BREAKER|ROMPIENTE|ARREBENTAÇÃO|DÉFERLANTE|BRECHER|БУРУН|巨浪|大波|큰 파도
+WHIRLPOOL|REMOLINO|REDEMOINHO|TOURBILLON|STRUDEL|ВОДОВОРОТ|漩涡|渦潮|소용돌이
+JAWS|FAUCES|MANDÍBULAS|MÂCHOIRES|KIEFER|ПАСТЬ|巨口|大あご|턱
+TAIL SWEEP|BARRIDO DE COLA|VARRIDA DE CAUDA|BALAYAGE DE QUEUE|SCHWANZFEGER|УДАР ХВОСТОМ|甩尾横扫|しっぽ払い|꼬리 휩쓸기
+ERUPTION|ERUPCIÓN|ERUPÇÃO|ÉRUPTION|AUSBRUCH|ИЗВЕРЖЕНИЕ|喷发|噴火|분출
+FIRE BREATH|ALIENTO DE FUEGO|SOPRO DE FOGO|SOUFFLE DE FEU|FEUERATEM|ОГНЕННОЕ ДЫХАНИЕ|火焰吐息|炎のブレス|불꽃 숨결
+GEYSERS|GÉISERES|GÊISERES|GEYSERS|GEYSIRE|ГЕЙЗЕРЫ|间歇泉|間欠泉|간헐천
+TAIL OF FIRE|COLA DE FUEGO|CAUDA DE FOGO|QUEUE DE FEU|FEUERSCHWANZ|ОГНЕННЫЙ ХВОСТ|火焰尾|炎のしっぽ|불꼬리
+EMBER RAIN|LLUVIA DE BRASAS|CHUVA DE BRASAS|PLUIE DE BRAISES|GLUTREGEN|ДОЖДЬ УГЛЕЙ|余烬雨|火の粉の雨|불씨 비
+MOTH SWARM|ENJAMBRE DE POLILLAS|ENXAME DE MARIPOSAS|NUÉE DE PAPILLONS|MOTTENSCHWARM|РОЙ МОТЫЛЬКОВ|飞蛾群|蛾の群れ|나방 떼
+LIGHTS OUT|APAGÓN|APAGÃO|EXTINCTION DES FEUX|LICHT AUS|ОТБОЙ|熄灯|消灯|소등
+SHADOW HAND|MANO DE SOMBRA|MÃO DE SOMBRA|MAIN D'OMBRE|SCHATTENHAND|ТЕНЕВАЯ РУКА|暗影之手|影の手|그림자 손
+WING DIVE|PICADO DE ALAS|MERGULHO DE ASAS|PIQUÉ D'AILES|FLÜGELSTURZ|ПИКЕ КРЫЛЬЯМИ|振翅俯冲|翼のダイブ|날개 강하
+AVALANCHE|AVALANCHA|AVALANCHE|AVALANCHE|LAWINE|ЛАВИНА|雪崩|雪崩|눈사태
+ICE BREATH|ALIENTO DE HIELO|SOPRO DE GELO|SOUFFLE GLACÉ|EISATEM|ЛЕДЯНОЕ ДЫХАНИЕ|寒冰吐息|氷のブレス|얼음 숨결
+BOULDER|PEÑASCO|PEDREGULHO|ROCHER|FELSBROCKEN|ВАЛУН|巨石|大岩|바위
+GROUND POUND|GOLPE AL SUELO|PANCADA NO CHÃO|COUP AU SOL|BODENSTAMPFER|УДАР О ЗЕМЛЮ|地面重击|地面たたき|땅 내려찍기
+BURROW|MADRIGUERA|TOCA|TERRIER|GRABEN|ПОДКОП|钻地|穴掘り|굴파기
+CRYSTAL GATE|PUERTA DE CRISTAL|PORTÃO DE CRISTAL|PORTE DE CRISTAL|KRISTALLTOR|КРИСТАЛЬНЫЕ ВРАТА|水晶之门|水晶の門|수정 문
+CRYSTAL SPIKES|PÚAS DE CRISTAL|ESPINHOS DE CRISTAL|PICS DE CRISTAL|KRISTALLSTACHELN|КРИСТАЛЬНЫЕ ШИПЫ|水晶尖刺|水晶のトゲ|수정 가시
+MANDIBLES|MANDÍBULAS|MANDÍBULAS|MANDIBULES|MANDIBELN|ЖВАЛА|颚钳|大あご|턱집게
+The Factory|La Fábrica|A Fábrica|L'Usine|Die Fabrik|Фабрика|工厂|工場|공장
+Factory|Fábrica|Fábrica|Usine|Fabrik|Фабрика|工厂|工場|공장
+The Decayed Factory|La Fábrica Ruinosa|A Fábrica em Ruínas|L'Usine Délabrée|Die Verfallene Fabrik|Заброшенная фабрика|腐朽工厂|朽ちた工場|폐공장
+The Meadow|La Pradera|O Prado|La Prairie|Die Wiese|Луг|草地|草原|초원
+The Ravine|El Barranco|A Ravina|Le Ravin|Die Schlucht|Ущелье|峡谷|渓谷|협곡
+The Forest|El Bosque|A Floresta|La Forêt|Der Wald|Лес|森林|森|숲
+The Beach|La Playa|A Praia|La Plage|Der Strand|Пляж|海滩|浜辺|해변
+Hanging Water|Agua Colgante|Água Suspensa|L'Eau Suspendue|Hängendes Wasser|Висячая вода|悬水|宙吊りの水|매달린 물
+The Furnace|El Horno|A Fornalha|La Fournaise|Der Hochofen|Печь|熔炉|溶鉱炉|용광로
+The Town|El Pueblo|A Vila|Le Bourg|Die Stadt|Городок|小镇|町|마을
+The Mountain|La Montaña|A Montanha|La Montagne|Der Berg|Гора|高山|山|산
+The Caves|Las Cuevas|As Cavernas|Les Grottes|Die Höhlen|Пещеры|洞穴|洞窟|동굴
+The Citadel|La Ciudadela|A Cidadela|La Citadelle|Die Zitadelle|Цитадель|城堡|城塞|성채
+The Trader|El Mercader|O Mercador|Le Marchand|Der Händler|Торговец|商人|商人|상인
+THE WALLS|LOS MUROS|AS PAREDES|LES MURS|DIE MAUERN|СТЕНЫ|墙壁|壁|벽
+The Crusher|La Trituradora|O Triturador|Le Broyeur|Der Zermalmer|Дробилка|粉碎机|クラッシャー|분쇄기
+The Rust Crusher|La Trituradora Oxidada|O Triturador Enferrujado|Le Broyeur Rouillé|Der Rostzermalmer|Ржавая дробилка|锈蚀粉碎机|錆びたクラッシャー|녹슨 분쇄기
+The Bramble Wyrm|El Gusano Zarzal|A Serpe de Espinhos|La Guivre des Ronces|Der Dornenlindwurm|Терновый змей|荆棘巨蛇|イバラの大蛇|가시덤불 용
+The Stone Condor|El Cóndor de Piedra|O Condor de Pedra|Le Condor de Pierre|Der Steinkondor|Каменный кондор|石兀鹫|石のコンドル|돌 콘도르
+The Rot Stag|El Ciervo Podrido|O Cervo Podre|Le Cerf Pourri|Der Fäulnishirsch|Гнилой олень|腐烂雄鹿|腐れ鹿|썩은 사슴
+The King Crab|El Cangrejo Rey|O Caranguejo-Rei|Le Crabe Royal|Die Königskrabbe|Королевский краб|帝王蟹|キングクラブ|킹크랩
+The Leviathan|El Leviatán|O Leviatã|Le Léviathan|Der Leviathan|Левиафан|利维坦|リヴァイアサン|리바이어선
+The Magma Salamander|La Salamandra de Magma|A Salamandra de Magma|La Salamandre de Magma|Der Magmasalamander|Магмовая саламандра|岩浆蝾螈|マグマサラマンダー|마그마 도롱뇽
+The Lamp-Eater|El Comelámparas|O Come-Lâmpadas|Le Mange-Lampes|Der Lampenfresser|Пожиратель ламп|噬灯者|ランプ喰らい|등불 먹는 자
+The Yeti|El Yeti|O Yeti|Le Yéti|Der Yeti|Йети|雪人|イエティ|예티
+The Crystal Centipede|El Ciempiés de Cristal|A Centopeia de Cristal|Le Mille-Pattes de Cristal|Der Kristalltausendfüßler|Хрустальная многоножка|水晶蜈蚣|水晶ムカデ|수정 지네
+The First Room|La Primera Sala|A Primeira Sala|La Première Salle|Der Erste Raum|Первая комната|第一个房间|最初の部屋|첫 번째 방
+Assembly|Ensamblaje|Montagem|Assemblage|Montage|Сборка|装配|組み立て|조립
+The Machine|La Máquina|A Máquina|La Machine|Die Maschine|Машина|机器|機械|기계
+Conveyors|Cintas|Esteiras|Convoyeurs|Förderbänder|Конвейеры|传送带|コンベア|컨베이어
+Grind|Molienda|Moagem|Broyage|Mahlwerk|Жернова|碾磨|すり潰し|분쇄
+The Press|La Prensa|A Prensa|La Presse|Die Presse|Пресс|压机|プレス|프레스
+Leaking Halls|Pasillos con Goteras|Corredores com Goteiras|Couloirs qui Fuient|Lecke Hallen|Протекающие залы|漏水长廊|雨漏りの廊下|물 새는 복도
+The Scrap Line|La Línea de Chatarra|A Linha de Sucata|La Chaîne à Ferraille|Die Schrottstraße|Линия лома|废料线|スクラップライン|고철 라인
+Overgrowth|Maleza|Mato Alto|Envahi par la Végétation|Wildwuchs|Заросли|疯长之地|草木の侵食|무성한 덤불
+Scrap Rain|Lluvia de Chatarra|Chuva de Sucata|Pluie de Ferraille|Schrottregen|Дождь из лома|废料雨|スクラップの雨|고철 비
+Overgrown Gears|Engranajes Cubiertos|Engrenagens Cobertas|Rouages Envahis|Überwucherte Zahnräder|Заросшие шестерни|长满藤的齿轮|草に覆われた歯車|덩굴 덮인 톱니
+The Compactor|La Compactadora|A Compactadora|Le Compacteur|Die Schrottpresse|Пресс-компактор|压缩机|圧縮機|압축기
+The Green Door|La Puerta Verde|A Porta Verde|La Porte Verte|Die Grüne Tür|Зелёная дверь|绿色之门|緑の扉|초록 문
+The Thicket|La Espesura|O Matagal|Le Fourré|Das Dickicht|Чаща|灌木丛|茂み|덤불
+Thorns|Espinas|Espinhos|Épines|Dornen|Шипы|荆棘|イバラ|가시
+Root|Raíz|Raiz|Racine|Wurzel|Корень|根须|根|뿌리
+Cliffside|Acantilado|Penhasco|Falaise|Klippenrand|Утёс|崖边|崖っぷち|절벽 가장자리
+Echoing Walls|Muros del Eco|Paredes do Eco|Murs en Écho|Hallende Wände|Эхо стен|回音峭壁|こだまの壁|메아리 벽
+The Narrow Pass|El Paso Estrecho|A Passagem Estreita|Le Défilé|Der Enge Pass|Узкий проход|狭道|狭い道|좁은 길
+Cliff Jumps|Saltos de Acantilado|Saltos do Penhasco|Sauts de Falaise|Klippensprünge|Прыжки со скал|跳崖|崖ジャンプ|절벽 점프
+Rockfall|Derrumbe|Deslizamento|Chute de Pierres|Steinschlag|Камнепад|落石|落石|낙석
+The Gorge|La Garganta|O Desfiladeiro|La Gorge|Die Klamm|Теснина|峡谷深处|峡谷|골짜기
+Old Growth|Bosque Antiguo|Mata Antiga|Forêt Ancienne|Urwald|Старый лес|原始森林|原生林|원시림
+The Hollow|La Hondonada|O Oco|Le Creux|Die Mulde|Лощина|树洞|うろ|움푹한 곳
+Deepwood|Bosque Profundo|Mata Profunda|Bois Profond|Tiefer Wald|Глухой лес|深林|深い森|깊은 숲
+Spores|Esporas|Esporos|Spores|Sporen|Споры|孢子|胞子|포자
+Blight|Plaga|Praga|Fléau|Fäule|Гниль|枯萎|病枯れ|마름병
+Mulch|Mantillo|Húmus|Paillis|Mulch|Перегной|腐殖土|腐葉土|썩은 낙엽
+Shoreline|Orilla|Beira-mar|Rivage|Uferlinie|Берег|海岸线|波打ち際|해안선
+Tidepools|Pozas de Marea|Poças de Maré|Mares Rocheuses|Gezeitentümpel|Приливные лужи|潮池|潮だまり|조수 웅덩이
+The Pier|El Muelle|O Píer|La Jetée|Der Steg|Пирс|码头|桟橋|부두
+Surge|Oleaje|Ressaca|Houle|Brandung|Прибой|涌浪|うねり|해일
+Swell|Marejada|Marulho|Grosse Mer|Dünung|Зыбь|涌|大うねり|너울
+Breaker|Rompiente|Arrebentação|Déferlante|Brecher|Бурун|巨浪|大波|큰 파도
+The Shallows|Los Bajíos|O Raso|Les Hauts-Fonds|Die Untiefen|Мелководье|浅滩|浅瀬|얕은 물
+The Deep|Las Profundidades|As Profundezas|Les Profondeurs|Die Tiefe|Глубина|深水|深み|깊은 물
+Undertow|Resaca|Correnteza|Contre-Courant|Sog|Подводное течение|暗流|引き波|역류
+Riptide|Corriente|Corrente|Courant d'Arrachement|Strömung|Отбойное течение|离岸流|離岸流|이안류
+Drag|Arrastre|Arrasto|Traînée|Zug|Тяга|拖拽|引きずり|끌림
+The Drain|El Desagüe|O Ralo|Le Siphon|Der Abfluss|Сток|排水口|排水口|배수구
+The Abyss|El Abismo|O Abismo|L'Abysse|Der Abgrund|Бездна|深渊|深淵|심연
+Embers|Brasas|Brasas|Braises|Glut|Угли|余烬|残り火|불씨
+The Forge|La Forja|A Forja|La Forge|Die Schmiede|Кузня|锻炉|鍛冶場|대장간
+Kindling|Yesca|Gravetos|Petit Bois|Anzündholz|Растопка|引火柴|焚きつけ|불쏘시개
+Blaze|Llamarada|Labareda|Brasier|Lodern|Пламя|烈焰|業火|화염
+Inferno|Infierno|Inferno|Enfer|Inferno|Преисподняя|炼狱|地獄の炎|지옥불
+Market Lane|Calle del Mercado|Rua do Mercado|Rue du Marché|Marktgasse|Рыночная улица|集市巷|市場通り|시장 골목
+Rooftops|Tejados|Telhados|Toits|Dächer|Крыши|屋顶|屋根の上|지붕 위
+Old Quarter|Barrio Viejo|Bairro Antigo|Vieux Quartier|Altstadt|Старый квартал|老城区|旧市街|옛 구역
+Dusk|Anochecer|Anoitecer|Crépuscule|Dämmerung|Сумерки|黄昏|夕暮れ|해질녘
+Curfew|Toque de Queda|Toque de Recolher|Couvre-feu|Sperrstunde|Комендантский час|宵禁|門限|통금
+Lights Out|Apagón|Apagão|Extinction des Feux|Licht Aus|Отбой|熄灯|消灯|소등
+Foothills|Faldas|Sopé|Contreforts|Vorgebirge|Предгорья|山麓|山麓|산기슭
+The Pass|El Puerto|O Desfiladeiro|Le Col|Der Pass|Перевал|山口|峠|고개
+The Summit|La Cumbre|O Cume|Le Sommet|Der Gipfel|Вершина|山顶|山頂|정상
+Avalanche|Avalancha|Avalanche|Avalanche|Lawine|Лавина|雪崩|雪崩|눈사태
+Whiteout|Ventisca|Nevasca|Jour Blanc|Whiteout|Белая мгла|白茫茫|ホワイトアウト|화이트아웃
+The Peak|El Pico|O Pico|Le Pic|Die Spitze|Пик|峰顶|頂|봉우리
+Glowing Hollow|Hondonada Brillante|Oco Brilhante|Creux Luisant|Leuchtende Mulde|Светящаяся лощина|发光洞穴|光るうろ|빛나는 굴
+The Old Mine|La Vieja Mina|A Velha Mina|La Vieille Mine|Die Alte Mine|Старая шахта|旧矿坑|古い鉱山|오래된 광산
+Deep Dark|Oscuridad Profunda|Escuridão Profunda|Ténèbres|Tiefe Dunkelheit|Кромешная тьма|深邃黑暗|深い闇|깊은 어둠
+Burrows|Madrigueras|Tocas|Terriers|Baue|Норы|地洞|巣穴|굴
+Crystal Maze|Laberinto de Cristal|Labirinto de Cristal|Labyrinthe de Cristal|Kristalllabyrinth|Хрустальный лабиринт|水晶迷宫|水晶の迷路|수정 미로
+The Narrows|Los Angostos|O Estreito|Les Étroits|Die Engstellen|Теснины|窄道|隘路|좁은 통로
+The Gate|La Puerta|O Portão|La Porte|Das Tor|Врата|大门|門|관문
+The Hall|La Sala|O Salão|La Salle|Die Halle|Зал|大厅|大広間|대전당
+The Last Word|La Última Palabra|A Última Palavra|Le Dernier Mot|Das Letzte Wort|Последнее слово|最后的话|最後の言葉|마지막 말
+Stop, Thief!|¡Al Ladrón!|Pega Ladrão!|Au Voleur !|Haltet den Dieb!|Держи вора!|抓小偷！|泥棒だ！|도둑 잡아라!
+Through the Market|Por el Mercado|Pelo Mercado|À Travers le Marché|Durch den Markt|Через рынок|穿过集市|市場を抜けて|시장을 지나
+The Last Stretch|El Tramo Final|A Reta Final|La Dernière Ligne Droite|Die Letzte Etappe|Финишная прямая|最后一程|最後の直線|마지막 구간
+The Stall|El Puesto|A Barraca|L'Échoppe|Der Stand|Лавка|摊位|露店|가판대
+THE TRADER'S STALL|EL PUESTO DEL MERCADER|A BARRACA DO MERCADOR|L'ÉCHOPPE DU MARCHAND|DER STAND DES HÄNDLERS|ЛАВКА ТОРГОВЦА|商人的摊位|商人の露店|상인의 가판대
+SURVIVAL|SUPERVIVENCIA|SOBREVIVÊNCIA|SURVIE|ÜBERLEBEN|ВЫЖИВАНИЕ|生存|サバイバル|서바이벌
+Slot|Partida|Save|Emplacement|Platz|Слот|存档|スロット|슬롯
+New game|Nueva partida|Novo jogo|Nouvelle partie|Neues Spiel|Новая игра|新游戏|はじめから|새 게임
+Continue|Continuar|Continuar|Continuer|Weiter|Продолжить|继续|つづき|이어하기
+Empty|Vacío|Vazio|Vide|Leer|Пусто|空|空き|비어 있음`;
+const TPL=[[/^Something waits at the end of (.+)\.$/,['Algo espera al final de $1.','Algo espera no fim de $1.','Quelque chose attend au bout de $1.','Am Ende von $1 wartet etwas.','В конце: $1 — там что-то ждёт.','$1 的尽头有东西在等待。','$1の奥で何かが待っている。','$1 끝에서 무언가가 기다린다.']]];
+const TRD={};const TRU={};const PHR=['Slot','SLOT','BOSS','OF','AREA','PART','AHEAD','STILL IN','BEST','Best','Time','Falls','Clears','Deaths','Room','Solo','Core shattered','complete','secrets','Wallet'];
+for(const ln of TR_RAW.split('\n')){const c=ln.split('|');if(c.length<9)continue;TRD[c[0]]=c.slice(1);TRU[c[0].toUpperCase()]=c.slice(1);}
+let LANG='en';try{LANG=JSON.parse(localStorage.getItem('gc_settings')||'{}').lang||'';}catch(e){}
+if(!LANG){const n=(navigator.language||'en').slice(0,2).toLowerCase();LANG=LANGS.some(l=>l[0]===n)?n:'en';}
+const LIX=()=>LANGS.findIndex(l=>l[0]===LANG)-1;
+const TRC=new Map();
+function trWord(s){const i=LIX();if(i<0)return null;const up=s===s.toUpperCase()&&/[A-Z]/.test(s);const r=TRD[s]||TRU[s.toUpperCase()];if(!r)return null;const v=r[i];return up&&!/[\u3040-\u9fff\uac00-\ud7af]/.test(v)?v.toUpperCase():v;}
+function tr(s){if(LANG==='en'||!s||typeof s!=='string')return s;if(TRC.has(s))return TRC.get(s);let out=s;const t=s.trim();
+  const w=trWord(t);let tp=null;for(const [re,v] of TPL){const m=t.match(re);if(m){tp=v[LIX()].replace('$1',trWord(m[1])||m[1]);break;}}
+  if(tp!=null)out=tp;else if(w!=null)out=s.replace(t,w);
+  else if(/ · | \/ /.test(t)||/\d/.test(t)){out=t.split(' · ').map(seg=>{const ww=trWord(seg.trim());if(ww!=null)return ww;let r=seg;for(const p of PHR){const v=trWord(p);if(v==null)continue;r=r.replace(new RegExp('(^|[^A-Za-z])'+p.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'(?=$|[^A-Za-z])','g'),(m,a)=>a+v);}
+    const rm=r.match(/^([IVX]+) · (.+)$/);return r;}).join(' · ');
+    const rm=out.match(/^([IVXL]+) · (.+)$/);if(rm){const ww=trWord(rm[2]);if(ww!=null)out=rm[1]+' · '+ww;}}
+  if(TRC.size>3000)TRC.clear();TRC.set(s,out);return out;}
+// translate the page as it changes
+const TRORIG=new WeakMap();let TRBUSY=false;
+function trNode(n){if(n.nodeType!==3)return;const p=n.parentNode;if(!p||p.nodeName==='SCRIPT'||p.nodeName==='STYLE'||p.closest&&p.closest('#edBox,.noTr'))return;const cur=n.nodeValue;if(!cur||!/[A-Za-z]/.test(cur))return;
+  const o=TRORIG.get(n);let src=cur;if(o&&o.out===cur)src=o.src;const out=tr(src);if(out!==cur){TRBUSY=true;n.nodeValue=out;TRBUSY=false;}TRORIG.set(n,{src,out});}
+function trTree(r){const w=document.createTreeWalker(r,NodeFilter.SHOW_TEXT);let n;while((n=w.nextNode()))trNode(n);}
+new MutationObserver(ms=>{if(TRBUSY)return;for(const m of ms){if(m.type==='characterData')trNode(m.target);else m.addedNodes.forEach(n=>n.nodeType===3?trNode(n):trTree(n));}}).observe(document.body,{subtree:true,childList:true,characterData:true});
+// canvas text: attack names, labels, gateways, the HUD in Survival
+{const ft=CanvasRenderingContext2D.prototype.fillText,st=CanvasRenderingContext2D.prototype.strokeText;CanvasRenderingContext2D.prototype.fillText=function(s,...a){return ft.call(this,tr(String(s)),...a);};CanvasRenderingContext2D.prototype.strokeText=function(s,...a){return st.call(this,tr(String(s)),...a);};}
+function setLang(l){LANG=l;SET.lang=l;saveSet();TRC.clear();document.documentElement.lang=l;
+  const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);let n;while((n=w.nextNode())){const o=TRORIG.get(n);if(o&&o.out===n.nodeValue){TRBUSY=true;n.nodeValue=o.src;TRBUSY=false;}TRORIG.delete(n);}trTree(document.body);
+  document.querySelectorAll('.langsel').forEach(s=>s.value=l);}
+// language pickers: on the first-launch device screen and in Settings
+function langSelect(){const s=document.createElement('select');s.className='langsel noTr';s.innerHTML=LANGS.map(([k,n])=>`<option value="${k}">${n}</option>`).join('');s.value=LANG;s.onchange=()=>{au();setLang(s.value);};return s;}
+{const row=document.createElement('div');row.className='setrow';row.innerHTML='<div><b>Language</b><span>Text in menus and stages</span></div>';row.appendChild(langSelect());const ref=$('sDev')&&$('sDev').closest('.setrow');if(ref)ref.parentNode.insertBefore(row,ref);
+}
+// first launch: language first, then the device question
+function openLang(){const box=$('langList');box.innerHTML='';for(const [k,n] of LANGS){const b=document.createElement('span');b.className='go noTr'+(k===LANG?' gold':'');b.textContent=n;onTap(b,()=>{setLang(k);if(!DEV)openDevice(null);else show('title');});box.appendChild(b);}show('langScr');}
+document.documentElement.lang=LANG;trTree(document.body);
+if(!SET.lang)openLang();else if(!DEV)openDevice(null);
 })();
 </script>
 </body></html>
