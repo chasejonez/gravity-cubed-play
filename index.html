@@ -514,6 +514,16 @@ SEG.bob={w:p=>BOBW[p.k]||22,
     for(const a of J)if(rx>=a&&rx<a+.7&&s.j!==a){E.jump();s.j=a;}}};
 // ================= BOSS-ONLY SEGMENTS =================
 // open chase stretch; the boss strikes ahead of you here (dodge by flipping)
+// ---- v0.23 name-matched level pieces ----
+// a massive tree: the trunk fills the floor side, so you flip up and run the ceiling over it;
+// hanging thorn vines past the trunk make you drop back down in time
+SEG.bigtree={w:()=>13,
+  b(B,x,p,f){f(x+4,4,x+6,12,1);f(x+3,12,x+3,12,1);f(x+7,12,x+7,12,1);f(x+9,2,x+10,2,3);B.tree(x+4,3,4);B.mote(x+5.5,2.5);},
+  bot(s,rx,E){const P=E.P;E.r(1);if(!s.a&&rx>=1.7&&P.g>0&&P.ground){E.flip();s.a=1;}if(s.a===1&&rx>=7.4&&P.g<0){E.flip();s.a=2;}}};
+// rock pools: shallow water slows you to a wade, and sea urchins sit in the middle of each pool
+SEG.tidepool={w:()=>15,
+  b(B,x,p,f){B.surf(x+2,x+6,13,9);B.surf(x+9,x+13,13,9);f(x+4,12,x+4,12,2);f(x+11,12,x+11,12,2);B.pool(x+2,x+6);B.pool(x+9,x+13);B.mote(x+4.5,10.6);B.mote(x+11.5,10.6);},
+  bot(s,rx,E){const P=E.P;E.r(1);if(P.ground&&((rx>=2.75&&rx<3.4&&s.a!==1)||(rx>=9.75&&rx<10.4&&s.a!==2))){E.jump();s.a=rx<6?1:2;}}};
 SEG.bossrun={w:p=>p.n,
   b(B,x,p,f){(p.pits||[]).forEach(a=>p.lava?f(x+a,13,x+a+1,13,5):f(x+a,13,x+a+1,15,0));if(p.water){B.water(x,x+p.n-1);B.strikeZone(x+1,x+p.n-2,1);}else B.strikeZone(x,x+p.n-2,0,(p.pits||[]).map(q=>x+q));for(let i=3;i<p.n-1;i+=4)B.mote(x+i+.5,(i/4)%2?2.4:12.5);},
   bot(s,rx,E,p){const P=E.P;E.r(1);const ks=E.L.strikes;
@@ -569,14 +579,14 @@ const LEVELS=[
  {id:'decay',area:2,name:'The Decayed Factory',theme:9,parts:[
   {name:'Leaking Halls',theme:9,segs:[['start',{say:120}],['run',{n:3}],['drips',{}],['run',{n:3}],['rotfloor',{}],['steps',{}]]},
   {name:'The Scrap Line',theme:9,segs:[['wrecking',{}],['run',{n:3}],['sludge',{}],['gap',{}],['drips',{}]]},
-  {name:'Overgrowth',theme:9,segs:[['rotfloor',{}],['wrecking',{}],['sludge',{}],['run',{n:4}],['exit',{}]]}]},
+  {name:'Overgrowth',theme:9,segs:[['rotfloor',{}],['bigtree',{}],['wrecking',{}],['sludge',{}],['run',{n:4}],['exit',{}]]}]},
  {id:'rust',area:2,boss:1,pursuer:'rust',name:'The Rust Crusher',theme:9,fmt:'The old machine never got the message',parts:[
   {name:'Scrap Rain',theme:9,wall:232,segs:[['start',{say:121}],['bossrun',{n:18,pits:[8]}],['bob',{k:'drops',art:'scrap'}],['bossrun',{n:14}],['core',{}]]},
   {name:'Overgrown Gears',theme:9,wall:238,segs:[['bossrun',{n:18,pits:[7]}],['bob',{k:'spikes'}],['bossrun',{n:14}],['core',{}]]},
   {name:'The Compactor',theme:9,wall:244,segs:[['bossrun',{n:16,pits:[6]}],['bob',{k:'lowroof'}],['bossrun',{n:16}],['core',{}],['exit',{}]]}]},
  {id:'meadow',area:3,name:'The Meadow',theme:1,parts:[
   {name:'The Green Door',segs:[['start',{say:20}],['run',{n:4}],['bouncecliff',{pip:1,say:21}],['run',{n:12,npc:'moss'}],['gap',{}],['spikes',{n:2}],['updraft',{say:25}],['leaves',{say:22}],['run',{n:3}]]},
-  {name:'Overgrowth',segs:[['mushchain',{say:26}],['steps',{}],['bouncecliff',{}],['updraft',{}],['gap',{}],['leaves',{}],['mushchain',{}],['run',{n:3}]]},
+  {name:'Overgrowth',segs:[['mushchain',{say:26}],['bigtree',{}],['steps',{}],['bouncecliff',{}],['updraft',{}],['gap',{}],['leaves',{}],['bigtree',{}],['mushchain',{}],['run',{n:3}]]},
   {name:'The Thicket',segs:[['updraft',{say:24}],['leaves',{}],['mushchain',{}],['bouncecliff',{}],['updraft',{}],['spikes',{}],['leaves',{}],['exit',{}]]}]},
  {id:'bramble',area:3,boss:1,pursuer:'bramble',name:'The Bramble Wyrm',theme:1,fmt:'Two long overgrown halves, two cores each',parts:[
   {name:'Thorns', theme:1,wall:244,segs:[['start',{say:61}],['bob',{k:'spikes'}],['bossrun',{n:24,pits:[10]}],['weave',{}],['core',{}],['bossrun',{n:18,pits:[8]}],['weave',{}],['core',{}]]},
@@ -590,16 +600,16 @@ const LEVELS=[
   {name:'Rockfall',theme:10,wall:242,segs:[['bossrun',{n:16,pits:[6]}],['bob',{k:'drops',art:'rock'}],['bossrun',{n:16}],['core',{}]]},
   {name:'The Gorge',theme:10,wall:248,segs:[['bossrun',{n:18}],['bob',{k:'spikes'}],['bossrun',{n:14,pits:[7]}],['core',{}],['exit',{}]]}]},
  {id:'forest',area:5,name:'The Forest',theme:4,parts:[
-  {name:'Old Growth',segs:[['start',{say:71}],['run',{n:8,npc:'owl'}],['canopy',{hs:[1,2,3,2],say:72}],['gap',{}],['logs',{say:91}],['run',{n:3}],['canopy',{hs:[2,3,2]}],['run',{n:3}]]},
+  {name:'Old Growth',segs:[['start',{say:71}],['run',{n:8,npc:'owl'}],['bigtree',{}],['canopy',{hs:[1,2,3,2],say:72}],['gap',{}],['logs',{say:91}],['run',{n:3}],['canopy',{hs:[2,3,2]}],['run',{n:3}]]},
   {name:'The Hollow',segs:[['ceilwalk',{len:15,visor:1,say:73}],['crumble',{}],['logs',{}],['teeth',{say:92}],['canopy',{hs:[1,2,3,4,3]}],['run',{n:3}]]},
-  {name:'Deepwood',segs:[['canopy',{hs:[2,3,2,1]}],['logs',{}],['crumble',{}],['teeth',{}],['ceilwalk',{len:13}],['logs',{}],['spikes',{}],['exit',{}]]}]},
+  {name:'Deepwood',segs:[['canopy',{hs:[2,3,2,1]}],['bigtree',{}],['logs',{}],['crumble',{}],['teeth',{}],['ceilwalk',{len:13}],['logs',{}],['spikes',{}],['exit',{}]]}]},
  {id:'rot',area:5,boss:1,pursuer:'rot',name:'The Rot Stag',theme:4,fx:'fog',fmt:'Spore fog. Long hunts boxed in by falling trees',parts:[
   {name:'Spores', theme:4,wall:234,segs:[['start',{say:74}],['bob',{k:'drops',art:'spore'}],['treefall',{}],['bossrun',{n:26,pits:[9,18]}],['treefall',{}],['core',{}]]},
   {name:'Blight', theme:4,wall:240,segs:[['bob',{k:'dark'}],['treefall',{}],['bossrun',{n:28,pits:[7,16,22]}],['treefall',{}],['core',{}]]},
   {name:'Mulch', theme:4,wall:246,segs:[['bob',{k:'slow'}],['treefall',{}],['bossrun',{n:30,pits:[8,15,23]}],['core',{}],['exit',{}]]}]},
  {id:'beach',area:6,name:'The Beach',theme:5,parts:[
   {name:'Shoreline',segs:[['start',{say:75}],['run',{n:8,npc:'gull'}],['crabs',{n:2,say:76}],['gap',{}],['waves',{say:77}],['spikes',{}],['crabs',{n:3}],['run',{n:3}]]},
-  {name:'Tidepools',segs:[['clams',{say:93}],['run',{n:3}],['crabs',{n:2}],['waves',{}],['movplat',{antenna:1,say:94}],['crabs',{n:2}],['run',{n:3}]]},
+  {name:'Tidepools',segs:[['clams',{say:93}],['tidepool',{}],['crabs',{n:2}],['waves',{}],['movplat',{antenna:1,say:94}],['tidepool',{}],['crabs',{n:2}],['run',{n:3}]]},
   {name:'The Pier',segs:[['crabs',{n:3}],['clams',{}],['waves',{}],['movplat',{}],['gap',{}],['crabs',{n:2}],['clams',{}],['exit',{}]]}]},
  {id:'tide',area:6,boss:1,pursuer:'tide',name:'The King Crab',theme:5,fx:'flood',fmt:'The tide comes in: sand, then quicksand, then open water',parts:[
   {name:'Surge', theme:5,wall:214,segs:[['start',{say:79}],['bob',{k:'belt'}],['bossrun',{n:24,pits:[8,16]}],['quicksand',{}],['core',{}]]},
@@ -613,7 +623,7 @@ const LEVELS=[
   {name:'Riptide', theme:2,wall:184,segs:[['start',{say:62}],['bossrun',{n:18,water:1}],['bob',{k:'wcur'}],['rapids',{}],['core',{water:1}]]},
   {name:'Drag', theme:2,wall:188,segs:[['rapids',{}],['bossrun',{n:16,water:1}],['bob',{k:'wcur'}],['core',{water:1}]]},
   {name:'The Drain', theme:2,wall:192,segs:[['bossrun',{n:14,water:1}],['bob',{k:'wdown'}],['rapids',{}],['core',{water:1}]]},
-  {name:'The Abyss', theme:2,wall:196,segs:[['rapids',{}],['bossrun',{n:24,water:1}],['bob',{k:'wdark'}],['core',{water:1}],['exit',{}]]}]},
+  {name:'The Abyss', theme:2,wall:160,segs:[['rapids',{}],['wjelly',{}],['bossrun',{n:24,water:1}],['bob',{k:'wdark'}],['core',{water:1}],['exit',{}]]}]},
  {id:'fire',area:8,name:'The Furnace',theme:3,parts:[
   {name:'Embers',segs:[['start',{say:40}],['run',{n:3}],['basalt',{}],['vents',{say:41}],['firewheel',{n:2,say:43}],['gap',{}],['run',{n:6,npc:'cinder'}],['fireballs',{scorched:1}],['run',{n:3}],['vents',{}],['firewheel',{n:2}],['basalt',{}],['run',{n:3}]]},
   {name:'The Forge',segs:[['hotplates',{say:42}],['firewheel',{n:3}],['vents',{}],['basalt',{}],['run',{n:3}],['hotplates',{}],['run',{n:3}],['firewheel',{n:3}],['fireballs',{}],['vents',{}],['run',{n:3}]]},
@@ -697,7 +707,7 @@ function buildLevel(li){
   const zone=new Uint8Array(W).fill(def.theme);
   const f=(x0,y0,x1,y1,v)=>{for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++)if(x>=0&&x<W&&y>=-UP&&y<H)G[y][x]=v};
   const SURF=[];for(let y=0;y<H;y++)SURF.push(new Uint8Array(W));
-  const Lv={li,id:def.id,name:def.name,rush:!!def.rush,surv:!!def.surv,boss:!!def.boss,final:!!def.final,area:def.area,W,G,zone,SURF,words:[],rain:[],gates:[],arenas:[],rainT:0,strikeZones:[],strikes:[],thorns:[],sparks:[],plats:[],crumbles:[],haz:[],vents:[],pads:[],water:[],curr:[],glines:[],motes:[],npcs:[],secrets:{},cps:[],narr:[],parts:[],segs:[],exit:null,bench:null,pip:null,warm:[],cores:[],fish:[],lifts:[],pursuer:def.pursuer||null,fx:def.fx||null,darkT:0,dying:null,darkZones:[],glows:[],towers:[],chests:[],runner:null,stations:[],keeper:null,stall:!!def.stall,custom:!!def.custom};
+  const Lv={li,id:def.id,name:def.name,rush:!!def.rush,surv:!!def.surv,boss:!!def.boss,final:!!def.final,area:def.area,W,G,zone,SURF,words:[],rain:[],gates:[],arenas:[],rainT:0,strikeZones:[],strikes:[],thorns:[],sparks:[],plats:[],crumbles:[],haz:[],vents:[],pads:[],water:[],curr:[],glines:[],motes:[],npcs:[],secrets:{},cps:[],narr:[],parts:[],segs:[],exit:null,bench:null,pip:null,warm:[],cores:[],fish:[],lifts:[],pursuer:def.pursuer||null,fx:def.fx||null,darkT:0,dying:null,darkZones:[],glows:[],trees:[],pools:[],towers:[],chests:[],runner:null,stations:[],keeper:null,stall:!!def.stall,custom:!!def.custom};
   f(0,0,W-1,1,1);f(0,13,W-1,15,1);f(0,0,0,15,1);f(W-1,0,W-1,15,1);
   let cur=null;
   const B={mir:0,fill:f,
@@ -711,6 +721,8 @@ function buildLevel(li){
     spark(x0,x1,per,ph){const S={x0:x0*T,x1:x1*T,per,ph,live:'F',warn:false,next:'C',tt:0};Lv.sparks.push(S);cur.spark=S;},
     crumble(x,y,w,hot,label,fast){const c={x:x*T,y:y*T,w:w*T,h:20,crumble:true,hot:!!hot,st:0,t:0,dx:0,dy:0,label,fast:!!fast};Lv.crumbles.push(c);cur.crumbles.push(c);},
     haz(o){const s=Object.assign({k:'saw',r:18,on:true},o);s.x*=T;if(s.k==='swing'){s.len*=T;s.r=s.r||24;}if(s.k==='bat'){s.ax*=T;s.bx*=T;s.y0*=T;s.r=13;}if(s.k==='drip')s.r=9;if(s.k==='jelly')s.r=16;if(s.k==='fire')s.r=13;if(s.k==='piston'){s.w*=T;s.bot=120;s.st=0;}if(s.k==='crab'||s.k==='tram'){s.ax*=T;s.bx*=T;s.dir=1;}if(s.k==='spider')s.r=15;if(s.k==='log'){s.ax*=T;s.bx*=T;s.r=s.big?24:16;}if(s.k==='tree'){s.st=0;s.y=2*T;s.vy=0;s.t=0;}if(s.k==='icicle'){s.st=0;s.t=0;s.y=2*T+6;s.vy=0;}if(s.k==='bar'){s.ang=s.ph;s.r=12;}s.y=s.ay;Lv.haz.push(s);cur.haz.push(s);},
+    tree(x,w,top){Lv.trees.push({x:x*T,w:w*T,top:top*T});},
+    pool(x0,x1){Lv.pools.push({x:x0*T,w:(x1-x0+1)*T});},
     dark(x0,x1,col){Lv.darkZones.push({x0:x0*T,x1:(x1+1)*T,col:col||'#000'});},
     glow(x,y){Lv.glows.push({x:x*T,y:(B.mir?15-y:y)*T});},
     gline(x){Lv.glines.push({x:x*T,flash:0});},
@@ -1382,7 +1394,7 @@ function draw(rdt){const L=G_;
     const c=hex(PAL[L.zone[f[0]/T|0]][3]);cx.fillStyle=`rgba(${c[0]+2},${c[1]+3},${c[2]+4},${al})`;cx.fillRect(f[0],f[1],T+.5,T+.5);
     if(lan){cx.strokeStyle=`rgba(255,217,112,${.18+.12*Math.sin(t*3+f[0])})`;cx.lineWidth=1;cx.strokeRect(f[0]+2,f[1]+2,T-4,T-4);}}
   for(const e of L.edges)if(vis(e[0],T)&&e[0]>wx){cx.fillStyle=PAL[e[3]][4];cx.fillRect(e[0],e[2]>0?e[1]:e[1]-2,T,2);}
-  tileDeco(L,t,vis,wx);
+  tileDeco(L,t,vis,wx);drawProps(L,t);
   cx.strokeStyle='rgba(120,200,100,.75)';cx.lineWidth=1.6;cx.beginPath();
   for(const b of L.blades){if(!vis(b[0],2)||b[0]<wx)continue;const sw=Math.sin(t*1.8+b[3]+b[0]*.01)*3;cx.moveTo(b[0],b[1]);cx.quadraticCurveTo(b[0]+sw*.4,b[1]-b[2]*.6,b[0]+sw,b[1]-b[2]);}cx.stroke();
   for(const e of L.edges)if(e[3]===3&&vis(e[0],T)){cx.fillStyle=`rgba(255,110,40,${.12+.06*Math.sin(t*3+e[0])})`;cx.fillRect(e[0],e[2]>0?e[1]-6:e[1],T,6);}
@@ -1975,6 +1987,7 @@ function drawDarkZones(L,t){if(!L.darkZones||!L.darkZones.length)return;const a=
   if(!P.dead)hole(P.x+15,P.y+15,LR+Math.sin(t*3)*6);
   for(const g of L.glows)hole(g.x,g.y,130,.9);
   for(const mo of L.motes)if(!mo.got)hole(mo.x,mo.y,40,.7);
+  for(const h of L.haz){const hx=h.bx2!==undefined?h.bx2:h.x,hy=h.by2!==undefined?h.by2:h.y;if(hx>cam-80&&hx<cam+VW+80&&hy!==undefined)hole(hx,hy,h.k==='jelly'?70:46,h.k==='jelly'?.9:.6);}
   for(const k of L.strikes){if(k.st>2)continue;const b=kbox(k);hole(b[0]+b[2]/2,b[1]+b[3]/2,110,.8);}
   if(wall&&!wall.gone)hole(wall.x-60,wall.hy||7*T,LR<200?110:170,.8);
   for(const c of L.cores)if(!c.hit)hole(c.x,7.5*T,150);
@@ -2594,6 +2607,21 @@ function drawGate(L,t){const G=L.gate;if(!G||G.x<cam-300||G.x>cam+VW+300)return;
    case 7:cx.fillStyle='#2a3a4a';for(const s of [-1,1]){cx.beginPath();cx.moveTo(x+s*70,C+40);cx.lineTo(x+s*100,F);cx.lineTo(x+s*40,F);cx.fill();cx.fillStyle='#eef4fa';cx.beginPath();cx.moveTo(x+s*70,C+40);cx.lineTo(x+s*80,C+80);cx.lineTo(x+s*60,C+80);cx.fill();cx.fillStyle='#2a3a4a';}cx.fillStyle='#8a6a42';cx.fillRect(x-4,F-70,6,70);cx.fillStyle='#c83a2a';cx.fillRect(x+2,F-70,26,14);break;
    case 8:cx.fillStyle='#e8e4dc';for(const s of [-1,1])cx.fillRect(x+s*60-12,C+20,24,F-C-20);cx.fillRect(x-80,C+10,160,18);cx.fillStyle='rgba(255,255,255,.4)';for(let i=0;i<5;i++)cx.fillRect(x-60+i*24,F-6-i*0,20,6);break;}
   if(G.x-P.x<6*T&&G.x-P.x>-T){cx.fillStyle='rgba(255,255,255,.85)';cx.font='600 11px system-ui,sans-serif';cx.textAlign='center';cx.fillText('→ '+G.name.toUpperCase(),x,C+-8+12);}cx.restore();}
+// ---------- art for the name-matched pieces ----------
+function drawProps(L,t){
+  for(const tr of L.trees){if(tr.x+tr.w<cam-200||tr.x>cam+VW+200)continue;const x=tr.x,w=tr.w,top=tr.top,F=13*T;
+    const g=cx.createLinearGradient(x,0,x+w,0);g.addColorStop(0,'#3a2616');g.addColorStop(.35,'#6a4628');g.addColorStop(.7,'#57391f');g.addColorStop(1,'#2a1a0e');cx.fillStyle=g;
+    cx.beginPath();cx.moveTo(x-30,F);cx.quadraticCurveTo(x-4,F-30,x+6,F-60);cx.lineTo(x+4,top+40);cx.quadraticCurveTo(x+w/2,top-10,x+w-4,top+40);cx.lineTo(x+w-6,F-60);cx.quadraticCurveTo(x+w+4,F-30,x+w+30,F);cx.closePath();cx.fill();
+    cx.strokeStyle='rgba(20,10,4,.5)';cx.lineWidth=2;for(let i=0;i<7;i++){const bx=x+10+i*(w-20)/6;cx.beginPath();cx.moveTo(bx,top+50);cx.bezierCurveTo(bx+6,top+150,bx-6,F-140,bx+3,F-40);cx.stroke();}
+    cx.fillStyle='#5a8a2a';for(let i=0;i<5;i++){cx.beginPath();cx.ellipse(x+8+i*(w-16)/4,F-40-((i*37)%60),9,5,0,0,6.29);cx.fill();}
+    const cy=top+10;for(let i=0;i<9;i++){const a=i/8*Math.PI,r=70+(i%3)*18;cx.fillStyle=['#2f6a22','#3f8a2e','#4a9a34'][i%3];cx.beginPath();cx.arc(x+w/2+Math.cos(a)*r*1.6-0,cy-Math.sin(a)*r*.35+20,48+(i%2)*14,0,6.29);cx.fill();}
+    cx.strokeStyle='#3f7a2e';cx.lineWidth=3;for(let i=0;i<6;i++){const vx=x-60+i*48,L2=60+((i*53)%70),sw=Math.sin(t*1.3+i)*6;cx.beginPath();cx.moveTo(vx,top+30);cx.quadraticCurveTo(vx+sw,top+30+L2*.6,vx+sw*1.6,top+30+L2);cx.stroke();cx.fillStyle='#6aa84a';cx.beginPath();cx.arc(vx+sw*1.6,top+30+L2,4,0,6.29);cx.fill();}}
+  for(const pl of L.pools){if(pl.x+pl.w<cam-60||pl.x>cam+VW+60)continue;const x=pl.x,w=pl.w,F=13*T;
+    const g=cx.createLinearGradient(0,F-26,0,F);g.addColorStop(0,'rgba(140,220,235,.25)');g.addColorStop(1,'rgba(60,160,200,.55)');cx.fillStyle=g;cx.beginPath();cx.moveTo(x,F);cx.lineTo(x,F-18);for(let xx=x;xx<=x+w;xx+=10)cx.lineTo(xx,F-20+Math.sin(xx*.08+t*2.5)*2.5);cx.lineTo(x+w,F);cx.closePath();cx.fill();
+    cx.strokeStyle='rgba(255,255,255,.55)';cx.lineWidth=1.5;cx.beginPath();for(let xx=x;xx<=x+w;xx+=10)cx.lineTo(xx,F-20+Math.sin(xx*.08+t*2.5)*2.5);cx.stroke();
+    cx.fillStyle='#7a6a5a';cx.beginPath();cx.ellipse(x-6,F-6,16,9,0,0,6.29);cx.ellipse(x+w+6,F-7,18,10,0,0,6.29);cx.fill();
+    cx.fillStyle='#ff8a5c';const sx=x+w*.25,sy=F-5;cx.beginPath();for(let k=0;k<10;k++){const a=k/10*6.283-1.57,r=k%2?3:8;cx.lineTo(sx+Math.cos(a)*r,sy+Math.sin(a)*r*.5);}cx.fill();
+    cx.fillStyle='#e8dcc4';cx.beginPath();cx.arc(x+w*.8,F-4,4,Math.PI,0);cx.fill();}}
 // ================= ACCESSORIES v0.11 — 300+ wearables =================
 // Each generated accessory = a type (shape) x a palette. Sources: shop, chests in sky rooms,
 // challenges, the Mystery Box, and boss trophies. Original 17 cosmetics keep their sources.
@@ -2761,7 +2789,7 @@ let SAVE={slots:[null,null,null]},SL=null,slotIdx=-1;
 try{const d=JSON.parse(localStorage.getItem(SKEY)||'null');if(d&&d.slots)SAVE=d;else{const old=JSON.parse(localStorage.getItem('cube_gravity_v2')||'null');if(old&&old.u&&old.u.length){SAVE.slots[0]=newSlot();SAVE.slots[0].secrets=old.u.filter(k=>SEC[k]);SAVE.slots[0].migrated=1;}}}catch(e){}
 function newSlot(){return {created:Date.now(),play:0,wallet:0,earned:0,motes:{},cleared:{},best:{},deaths:0,secrets:[],equip:{cape:true},owned:[],power:{},at:{li:0,cp:0}};}
 let saveTO;
-function persist(now){if(SL)SAVE.slots[slotIdx]=SL;clearTimeout(saveTO);const w=()=>{try{localStorage.setItem(SKEY,JSON.stringify(SAVE));}catch(e){}};if(now)w();else saveTO=setTimeout(w,600);}
+function persist(now){if(window.__sandbox)return;if(SL)SAVE.slots[slotIdx]=SL;clearTimeout(saveTO);const w=()=>{try{localStorage.setItem(SKEY,JSON.stringify(SAVE));}catch(e){}};if(now)w();else saveTO=setTimeout(w,600);}
 function moteGet(i){if(!SL)return;const a=SL.motes[G_.id]||(SL.motes[G_.id]=[]);if(!a.includes(i)){a.push(i);SL.wallet++;SL.earned++;persist();}}
 const MOTE_TOTAL={};function moteTotal(li){if(MOTE_TOTAL[li]===undefined)MOTE_TOTAL[li]=buildLevel(li).motes.length;return MOTE_TOTAL[li];}
 const fmtT=s=>{s=Math.floor(s);const h=Math.floor(s/3600),m=Math.floor(s/60)%60,ss=s%60;return h?`${h}h ${m}m`:m?`${m}m ${ss}s`:`${ss}s`;};
@@ -3620,6 +3648,13 @@ function vBellTo(fr,t,v,out){for(const [r,a,d] of [[1,1,2.4],[2.76,.3,1.2],[5.4,
 function vKickTo(t,v,out){const o=AC.createOscillator(),g=AC.createGain();o.frequency.setValueAtTime(110,t);o.frequency.exponentialRampToValueAtTime(38,t+.3);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+.5);o.connect(g);g.connect(out);o.start(t);o.stop(t+.52);}
 window.__cube.MUS=MUS;window.__cube.musSting=musSting;
 window.__cube.bxStart=bxStart;window.__cube.BX=BX;
+
+// ---------- test link: #trader jumps straight into the Trader chase with everything unlocked ----------
+// Uses a throwaway save that is never written, so real save slots are untouched.
+if(/trader/i.test(location.hash)){window.__sandbox=1;SL=newSlot();slotIdx=0;SL.acc=Object.keys(ACC);SL.owned=Object.keys(COS);
+  for(const L of LEVELS)if(!L.hidden)SL.cleared[L.id]=1;SL.wallet=999;
+  const pick={};for(const id of Object.keys(ACC)){const s=ACC[id].slot;if(!pick[s]&&['hat','cape','face','back'].includes(s))pick[s]=id;}SL.equip=Object.assign({cape:true},...Object.values(pick).map(id=>({[id]:true})));
+  setTimeout(()=>{if(!DEV)applyDevice(HAS_TOUCH?'mobile':'pc');startLevel(LEVELS.findIndex(l=>l.id==='trader'),0);setTimeout(()=>toast('Trader test · nothing here is saved'),1200);},300);}
 })();
 </script>
 </body></html>
