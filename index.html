@@ -44,7 +44,15 @@ body.touch.ingame .ctl{display:flex}
 .btn.on{background:rgba(255,255,255,.26);transform:scale(.94)}.btn svg{width:26px;height:26px;fill:#e9edf5}
 #flipB{background:rgba(255,138,92,.16);border-color:rgba(255,160,110,.6);width:76px;height:76px}#flipB.on{background:rgba(255,138,92,.45)}
 #keys{position:fixed;bottom:12px;left:0;right:0;text-align:center;color:#8a93a6;font:12px system-ui,sans-serif;letter-spacing:.08em;pointer-events:none;display:none}
-body.ingame:not(.touch) #keys{display:block}
+body.ingame:not(.touch):not(.pad) #keys{display:block}
+#padkeys{position:fixed;bottom:12px;left:0;right:0;text-align:center;color:#8a93a6;font:12px system-ui,sans-serif;letter-spacing:.08em;pointer-events:none;display:none}body.ingame.pad #padkeys{display:block}
+.navf{outline:3px solid #ffd970!important;outline-offset:3px;box-shadow:0 0 18px rgba(255,217,112,.45)!important}
+#devScr .devs{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin:18px 0 8px}
+.dev{width:168px;border:1px solid rgba(255,255,255,.18);border-radius:16px;padding:18px 12px 14px;background:rgba(10,12,18,.85);cursor:pointer;text-align:center;transition:transform .15s,border-color .15s}
+.dev:hover,.dev.navf{transform:translateY(-3px);border-color:#ffd970}.dev.sug{border-color:rgba(255,217,112,.55)}
+.dev svg{width:72px;height:72px;fill:none;stroke:#ffd970;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.dev b{display:block;font-size:18px;margin:10px 0 4px}.dev span{display:block;font:12px/1.4 system-ui,sans-serif;color:#9aa3b5}.dev i{display:block;font:600 10px system-ui,sans-serif;letter-spacing:.16em;color:#ffd970;margin-top:8px;font-style:normal;min-height:12px}
+@media (max-height:500px){.dev{width:150px;padding:12px 10px}.dev svg{width:54px;height:54px}.dev b{font-size:16px;margin:6px 0 2px}#devScr .devs{margin:10px 0 4px}}
 #rot{position:fixed;bottom:110px;left:0;right:0;text-align:center;color:#8a93a6;font:11px system-ui,sans-serif;letter-spacing:.1em;display:none;pointer-events:none;text-transform:uppercase}
 @media (orientation:portrait){body.touch.ingame #rot{display:block}}
 /* screens */
@@ -132,7 +140,7 @@ h1.big span{display:inline-block;transition:transform .55s cubic-bezier(.5,-0.4,
 <div id="cmd" class="hide"><div class="k">THE NARRATOR SAYS</div><div class="c"></div><div class="bar"><i></i></div><div class="sc"></div></div>
 <div id="narr"></div>
 <div id="rot">Turn your phone sideways for a wider view</div>
-<div id="keys">← → move · Space jump · F flip · Esc pause</div>
+<div id="keys">← → move · Space jump · F flip · Esc pause</div><div id="padkeys">Stick or D-pad move · Ⓐ jump · Ⓑ flip · ☰ pause</div>
 <div class="ctl" id="dpad">
   <div class="btn" id="lB"><svg viewBox="0 0 24 24"><path d="M15.5 4 7 12l8.5 8z"/></svg></div>
   <div class="btn" id="rB"><svg viewBox="0 0 24 24"><path d="M8.5 4 17 12l-8.5 8z"/></svg></div>
@@ -163,12 +171,21 @@ h1.big span{display:inline-block;transition:transform .55s cubic-bezier(.5,-0.4,
 <div class="scr solid" id="settings"><div class="scroll"><h2>Settings</h2>
   <div class="setrow"><div><b>Sound</b><span>All sound effects</span></div><span class="go" id="sSound">On</span></div>
   <div class="setrow"><div><b>Volume</b><span id="sVolV">85%</span></div><input type="range" id="sVol" min="0" max="100" value="85"></div>
+  <div class="setrow"><div><b>Music</b><span id="sMusV">70%</span></div><input type="range" id="sMus" min="0" max="100" value="70"></div>
   <div class="setrow"><div><b>Screen shake</b><span>Hits, impacts, bosses</span></div><span class="go" id="sShake">On</span></div>
   <div class="setrow"><div><b>Flashing effects</b><span>White flashes on big moments</span></div><span class="go" id="sFlash">On</span></div>
+  <div class="setrow"><div><b>Device</b><span>Controls and on-screen hints</span></div><span class="go" id="sDev">Mobile</span></div>
   <div class="setnote" id="sAudio">Audio: tap anything to start</div>
   <span class="go ghost" id="sBack">Back</span></div></div>
 <div class="scr dim" id="pause"><div class="meta">Paused</div><h2 id="pTitle"></h2><div class="sub" id="pSub"></div>
   <div class="btnrow"><span class="go" id="pRes">Resume</span><span class="go ghost" id="pRetry">Back to checkpoint</span><span class="go gold" id="pWard">Wardrobe</span><span class="go ghost" id="pQuit">Save &amp; quit to map</span><span class="go ghost" id="pSet">Settings</span></div></div>
+<div class="scr solid" id="devScr"><div class="scroll"><h2>What are you playing on?</h2>
+  <div class="sub" style="margin:0">This sets the controls and the hints. You can change it later in Settings.</div>
+  <div class="devs">
+   <div class="dev" data-dev="pc"><svg viewBox="0 0 64 64"><rect x="8" y="10" width="48" height="31" rx="3"/><path d="M26 41v7M38 41v7M20 48h24"/><rect x="12" y="52" width="40" height="6" rx="2"/><path d="M17 55h2M23 55h2M29 55h6M39 55h2M45 55h2"/></svg><b>Computer</b><span>Keyboard: arrows to move, Space to jump, F to flip</span><i></i></div>
+   <div class="dev" data-dev="mobile"><svg viewBox="0 0 64 64"><rect x="19" y="5" width="26" height="54" rx="5"/><path d="M28 10h8"/><circle cx="32" cy="52" r="2.2"/></svg><b>Mobile</b><span>On-screen buttons to move, jump and flip</span><i></i></div>
+   <div class="dev" data-dev="pad"><svg viewBox="0 0 64 64"><path d="M20 20h24c8 0 13 6 14 15l1 9c1 6-5 9-9 5l-6-6H20l-6 6c-4 4-10 1-9-5l1-9c1-9 6-15 14-15z"/><path d="M19 28v10M14 33h10"/><circle cx="44" cy="30" r="2"/><circle cx="49" cy="35" r="2"/><circle cx="39" cy="35" r="2"/><circle cx="44" cy="40" r="2"/></svg><b>Controller / handheld</b><span>Gamepad or handheld PC: stick to move, A to jump, B to flip</span><i></i></div>
+  </div><div class="setnote" id="devNote"></div><span class="go ghost hide" id="devBack">Back</span></div></div>
 <div class="scr solid" id="survScr"><div class="scroll"><h2>Survival</h2>
   <div class="sub" style="margin:0 0 10px">Rising lava, bullet walls and boss attacks in one arena. Survive as long as you can. Online, the last cube standing wins.</div>
   <div class="setrow"><div><b>Your name</b><span>Shown above your cube online</span></div><input id="svName" class="svin" maxlength="12" placeholder="Cube"></div>
@@ -797,8 +814,10 @@ const SHOP=[
   {id:'l9',tab:'lore',name:'The Door',price:30,text:"Every cube that reached the door turned back. The last one left a cape behind, and the door open."}
 ];
 const SHOPBY={};SHOP.forEach(i=>SHOPBY[i.id]=i);
-const isTouch=('ontouchstart' in window)||matchMedia('(pointer:coarse)').matches;
-if(isTouch)document.body.classList.add('touch');
+const HAS_TOUCH=('ontouchstart' in window)||matchMedia('(pointer:coarse)').matches;
+let DEV=null;try{DEV=JSON.parse(localStorage.getItem('gc_settings')||'{}').device||null;}catch(e){}
+let isTouch=DEV?DEV==='mobile':HAS_TOUCH;
+if(isTouch)document.body.classList.add('touch');if(DEV==='pad')document.body.classList.add('pad');
 
 // ================= ENGINE STATE =================
 const UP=14;
@@ -843,7 +862,7 @@ function tone_(f1,f2,d,type,v,delay){if(!AC||!SND.on||AC.state!=='running')retur
 
 // ================= NARRATION / TOAST =================
 const narrEl=document.getElementById('narr');let narrTO;
-function say(t,ms){if(typeof t==='number'){t=SAY[t];if(t==='__FLIP__')t="Then the cube learned a secret. "+(isTouch?"Tap FLIP.":"Press F.");if(t==='__SWIM__')t=(isTouch?"Tap":"Press")+" JUMP to swim. Hold still and the water holds you.";}
+function say(t,ms){if(typeof t==='number'){t=SAY[t];if(t==='__FLIP__')t="Then the cube learned a secret. "+(DEV==='pad'?"Press B.":isTouch?"Tap FLIP.":"Press F.");if(t==='__SWIM__')t=(isTouch?"Tap":"Press")+" JUMP to swim. Hold still and the water holds you.";}
   narrEl.textContent=t;narrEl.style.opacity=1;clearTimeout(narrTO);narrTO=setTimeout(()=>narrEl.style.opacity=0,ms||5200);}
 const toastEl=document.getElementById('toast');let toastTO;
 function toast(t){toastEl.textContent=t;toastEl.classList.add('show');clearTimeout(toastTO);toastTO=setTimeout(()=>toastEl.classList.remove('show'),3200);}
@@ -1030,7 +1049,7 @@ function step(dt){
   const W_=wet();
   if(W_!==wasWet){for(let i=0;i<10;i++)parts.push({x:P.x+15,y:P.y+15,vx:(Math.random()-.5)*160,vy:(Math.random()-.5)*160,l:.5,m:.5,s:3,c:'#bfe6ff',g:0});if(W_){P.vy*=.4;sfx('splash');}wasWet=W_;}
   const freeze=(L.dying&&!L.dying.done)||(L.runner&&(L.runner.st==='talk'||L.runner.st==='steal'||L.runner.st==='end'));if(freeze)flipQ=false;
-  const inp=freeze?0:((KB.r||TK.r)?1:0)-((KB.l||TK.l)?1:0);
+  const inp=freeze?0:((KB.r||TK.r||PAD.r)?1:0)-((KB.l||TK.l||PAD.l)?1:0);
   if(inp)P.face=inp;
   const tgt=inp*SPEED*(W_?WSPD:1)*(P.ground&&P.surf===9?.55:1),acc=W_?1300:(P.ground?(P.surf===8?420:ACC_G):ACC_A);
   P.vx=P.vx<tgt?Math.min(tgt,P.vx+acc*dt):Math.max(tgt,P.vx-acc*dt);
@@ -1041,7 +1060,7 @@ function step(dt){
     if(P.buf>0&&swimCD<=0){P.vy=-SWIM*P.g;P.buf=0;swimCD=.18;P.ground=false;P.gplat=null;P.sx=.85;P.sy=1.15;sfx('swim');
       for(let i=0;i<3;i++)parts.push({x:P.x+15,y:P.y+(P.g>0?P.h:0),vx:(Math.random()-.5)*40,vy:P.g*(30+Math.random()*40),l:.6,m:.6,s:3,c:'rgba(200,235,255,.8)',g:-.15});}}
   else if(P.buf>0&&P.coyote>0){P.vy=-JUMP*P.g;P.buf=0;P.coyote=0;P.ground=false;P.gplat=null;P.cut=false;P.sx=.78;P.sy=1.25;sfx('jump');}
-  if(!W_&&!(KB.j||TK.j)&&!P.cut&&P.vy*P.g<0){P.vy*=.45;P.cut=true;}
+  if(!W_&&!(KB.j||TK.j||PAD.j)&&!P.cut&&P.vy*P.g<0){P.vy*=.45;P.cut=true;}
   if(flipQ){flipQ=false;const onSurf=P.ground||P.coyote>0;
     if(onSurf||P.airFlip>0||W_){if(!onSurf&&!W_)P.airFlip--;doFlip(false);}}
   for(const pd of L.pads)if(pd.clam){const tt=((clock+pd.ph)%pd.per+pd.per)%pd.per;const o=tt<pd.on;if(o&&!pd.open)pd.age=0;pd.open=o;pd.age+=dt;pd.shut=!o;pd.warn=o&&tt>pd.on-.45;
@@ -1240,7 +1259,7 @@ function primeClips(){try{if(PA.length)return;for(let i=0;i<4;i++){const a=new A
   setTimeout(()=>{if(!(AC&&AC.state==='running')&&!REND&&!RENDING){RENDING=true;renderClips().catch(()=>{});}},900);},{capture:true,passive:true}));
 
 // ---- settings (saved on this device) ----
-const SET={sound:true,vol:.85,shake:true,flash:true};try{Object.assign(SET,JSON.parse(localStorage.getItem('gc_settings')||'{}'));}catch(e){}
+const SET={sound:true,vol:.85,music:.7,shake:true,flash:true};try{Object.assign(SET,JSON.parse(localStorage.getItem('gc_settings')||'{}'));}catch(e){}
 SND.on=SET.sound;
 function saveSet(){try{localStorage.setItem('gc_settings',JSON.stringify(SET));}catch(e){}SND.on=SET.sound;if(SFXB)SFXB.gain.value=.85*SET.vol;for(const a of PA)a.volume=SET.vol;}
 function audioStatus(){if(!SET.sound)return 'Audio: off';if(AC&&AC.state==='running')return 'Audio: working';if(REND&&PA.length)return 'Audio: using backup (your phone blocked normal audio)';if(RENDING)return 'Audio: preparing backup…';return 'Audio: tap anything to start';}
@@ -2467,7 +2486,7 @@ function atLi(){const a=SL.at||{li:0,cp:0};if(!a.id)a.id=OLD_ORDER[a.li]||(LEVEL
 
 // ================= SCREENS =================
 const $=id=>document.getElementById(id);
-const SCREENS=['survScr','title','slots','hub','shop','ward','lore','load','pause','result','ending','confirm','settings','editor'];
+const SCREENS=['devScr','survScr','title','slots','hub','shop','ward','lore','load','pause','result','ending','confirm','settings','editor'];
 function show(id){SCREENS.forEach(s=>$(s).classList.toggle('hide',s!==id));if(id){$('card').classList.remove('show');narrEl.style.opacity=0;toastEl.classList.remove('show');}document.body.classList.toggle('ingame',mode==='game'&&!id);$('hud').classList.toggle('hide',mode!=='game');}
 function el(tag,cls,html){const e=document.createElement(tag);if(cls)e.className=cls;if(html!==undefined)e.innerHTML=html;return e;}
 function onTap(e,fn){e.addEventListener('click',ev=>{ev.preventDefault();au();sfx('tap');fn(ev);});return e;}
@@ -2573,7 +2592,7 @@ const lc=$('lc'),lx=lc.getContext('2d');let loadT=0,loadCb=null,loadLi=0,loadDur
 function startLevel(li,startCp){mode='load';setAt(li,startCp);persist();show('load');loadT=0;loadLi=li;const L=LEVELS[li];
   $('lName').textContent='';$('lParts').innerHTML=L.parts.map((p,i)=>`<span>${ROMAN[i]} · ${p.name}</span>`).join('');$('lTip').textContent=TIPS[Math.floor(Math.random()*TIPS.length)];
   $('lKind').textContent=L.rush?'BOSS RUSH · ELEVEN BOSSES, ONE RUN':L.final?'THE FINAL AREA':L.boss?`BOSS · AREA ${L.area}`:`AREA ${L.area} OF 11`;
-  loadCb=()=>{loadLevel(li,startCp||0);mode='game';paused=false;clearInput();show(null);};}
+  loadCb=()=>{loadLevel(li,startCp||0);mode='game';paused=false;clearInput();show(null);const LL=LEVELS[li];musSting(LL.boss||LL.rush?'boss':'lvl',LL.theme);};}
 function drawLoad(dt){loadT+=dt;const L=LEVELS[loadLi];const k=Math.min(1,loadT/loadDur);
   const full=L.name;$('lName').textContent=full.slice(0,Math.ceil(full.length*Math.min(1,loadT/1.0)));$('lBar').style.width=(k*100)+'%';
   const w=lc.clientWidth,h=lc.clientHeight,d=Math.min(2,devicePixelRatio||1);if(lc.width!==Math.round(w*d)){lc.width=Math.round(w*d);lc.height=Math.round(h*d);}
@@ -2590,12 +2609,13 @@ function drawLoad(dt){loadT+=dt;const L=LEVELS[loadLi];const k=Math.min(1,loadT/
 // ================= IN-GAME UI =================
 onTap($('pauseBtn'),()=>UI.pause());
 let setBack='title';
-function buildSet(){const on=(id,v)=>{const b=$(id);b.textContent=v?'On':'Off';b.classList.toggle('off',!v);};on('sSound',SET.sound);on('sShake',SET.shake);on('sFlash',SET.flash);$('sVol').value=Math.round(SET.vol*100);$('sVolV').textContent=Math.round(SET.vol*100)+'%';$('sAudio').textContent=audioStatus();}
+function buildSet(){const on=(id,v)=>{const b=$(id);b.textContent=v?'On':'Off';b.classList.toggle('off',!v);};on('sSound',SET.sound);on('sShake',SET.shake);on('sFlash',SET.flash);$('sVol').value=Math.round(SET.vol*100);$('sMus').value=Math.round(SET.music*100);$('sMusV').textContent=SET.music?Math.round(SET.music*100)+'%':'Off';$('sVolV').textContent=Math.round(SET.vol*100)+'%';$('sAudio').textContent=audioStatus();}
 function openSet(from){setBack=from;buildSet();show('settings');}
 onTap($('tSet'),()=>openSet('title'));onTap($('pSet'),()=>openSet('pause'));
 onTap($('sSound'),()=>{SET.sound=!SET.sound;saveSet();if(SET.sound){au();setTimeout(()=>sfx('unlock'),80);}buildSet();});
 onTap($('sShake'),()=>{SET.shake=!SET.shake;saveSet();buildSet();});
 onTap($('sFlash'),()=>{SET.flash=!SET.flash;saveSet();buildSet();});
+$('sMus').addEventListener('input',()=>{SET.music=$('sMus').value/100;saveSet();$('sMusV').textContent=SET.music?Math.round(SET.music*100)+'%':'Off';});
 $('sVol').addEventListener('input',()=>{SET.vol=$('sVol').value/100;saveSet();$('sVolV').textContent=Math.round(SET.vol*100)+'%';});
 $('sVol').addEventListener('change',()=>{au();sfx('mote',{n:3});});
 onTap($('sBack'),()=>{show(setBack);});
@@ -2607,7 +2627,7 @@ onTap($('pRetry'),()=>{show(null);paused=false;die('reset');});
 onTap($('pWard'),()=>{backFromWard='pause';buildWard();show('ward');});
 onTap($('pQuit'),()=>{if(G_&&G_.surv){if(SV.online&&!SV.out)netSend({t:'dead',id:NET.id,time:Math.max(0,SV.t)});SV.on=false;paused=false;svOpen();return;}if(G_&&G_.stall){UI.leaveStall();return;}if(G_&&G_.custom){edBack();return;}setAt(G_.li,cp);persist(true);mode='menu';paused=false;buildHub();show('hub');});
 UI.checkpoint=c=>{setAt(G_.li,c);persist();};
-UI.part=(pi,first)=>{if(G_&&(G_.stall||G_.surv))return;const L=G_;$('pwName').textContent=L.name.toUpperCase();$('pwPart').textContent=`${ROMAN[pi]} · ${L.parts[pi].name}`;
+UI.part=(pi,first)=>{if(G_&&(G_.stall||G_.surv))return;if(!first)musSting('part',G_.parts[pi]&&G_.zone?G_.zone[G_.parts[pi].x0]:0);const L=G_;$('pwName').textContent=L.name.toUpperCase();$('pwPart').textContent=`${ROMAN[pi]} · ${L.parts[pi].name}`;
   const pw_=$('pwPips');if(pw_.children.length!==L.parts.length)pw_.innerHTML='<i></i>'.repeat(L.parts.length);const pips=pw_.children;for(let i=0;i<pips.length;i++)pips[i].className=i<pi?'done':i===pi?'on':'';
   const c=$('card');c.querySelector('.k').textContent=first?(L.boss?'RUN':L.name.toUpperCase()):`PART ${ROMAN[pi]}`;c.querySelector('.n').textContent=first?(L.boss?L.name:`${ROMAN[pi]} · ${L.parts[pi].name}`):L.parts[pi].name;
   if(L.rush){c.querySelector('.k').textContent=`BOSS ${pi+1} OF ${L.parts.length}`;c.querySelector('.n').textContent=LEVELS[L.li].parts[pi].boss;}c.classList.remove('show');void c.offsetWidth;c.classList.add('show');tone(330,330,.4,'sine',.04);tone(495,495,.5,'sine',.03,.15);};
@@ -2778,7 +2798,7 @@ function menuFlip(){MN.g*=-1;MN.manual=3.5;MN.flips++;sfx('flip',{up:MN.g<0});
 (function(){for(const id of ['tName','tPre']){const e=$(id);if(!e)continue;const s=e.textContent;e.innerHTML=s.split('').map(ch=>`<span>${ch}</span>`).join('');}
   document.querySelectorAll('#tName span').forEach(sp=>onTap(sp,e=>{e&&e.stopPropagation&&e.stopPropagation();sp.classList.toggle('fl');sfx('tick');
     if([...document.querySelectorAll('#tName span')].every(x=>x.classList.contains('fl')))quip("ᗡƎꓭ∩Ↄ. Now you're thinking upside down.");}));
-  const h=document.createElement('div');h.id='tHint';h.textContent=isTouch?'TAP ANYWHERE TO FLIP':'PRESS F OR SPACE TO FLIP';$('title').appendChild(h);
+  const h=document.createElement('div');h.id='tHint';h.textContent=DEV==='pad'?'PRESS B TO FLIP':isTouch?'TAP ANYWHERE TO FLIP':'PRESS F OR SPACE TO FLIP';$('title').appendChild(h);
   $('title').addEventListener('pointerdown',e=>{if(e.target.closest('#tPlay')||e.target.closest('#tName')||e.target.closest('#tSet'))return;menuFlip();});
   addEventListener('keydown',e=>{if(mode==='game'||!titleOn())return;if(e.key===' '||e.key==='f'||e.key==='F'||e.key==='ArrowUp'||e.key==='ArrowDown'){e.preventDefault();menuFlip();}});})();
 function drawMenuBg(rdt){menuT+=rdt;if(mode==='load')return;const t=menuT,on=titleOn();const w=new Array(NT).fill(0);const cyc=(t*.05)%NT;const a=Math.floor(cyc),k=cyc-a;w[a]=1-k;w[(a+1)%NT]=k;
@@ -3184,6 +3204,134 @@ onTap($('svLeave'),()=>{netLeave();SV.lobby={};SV.others={};netStatus('');svRoom
 onTap($('svBack'),()=>{if(!NET.role){buildHub();show('hub');}else{buildHub();show('hub');}});
 function svSaveName(){try{localStorage.setItem('gc_name',$('svName').value.trim());}catch(e){}}
 window.__cube.SV=SV;window.__cube.NET=NET;window.__cube.survBegin=survBegin;
+// ================= DEVICE CHOICE + CONTROLLER SUPPORT v0.21 =================
+// First launch asks what you're playing on. That picks the controls and the hints:
+// computer = keyboard, mobile = on-screen buttons, controller/handheld = gamepad, with the menus driven by the D-pad.
+const DEV_NAME={pc:'Computer',mobile:'Mobile',pad:'Controller'};
+const PAD={l:0,r:0,j:0,prev:[],navT:0,lastDir:null,any:false};
+let devReturn=null;
+function devSuggest(){try{const g=navigator.getGamepads&&[...navigator.getGamepads()].some(p=>p&&p.connected);if(g)return 'pad';}catch(e){}return HAS_TOUCH?'mobile':'pc';}
+function applyDevice(d){DEV=d;SET.device=d;saveSet();isTouch=d==='mobile';document.body.classList.toggle('touch',isTouch);document.body.classList.toggle('pad',d==='pad');
+  clearInput();resize();const h=$('tHint');if(h)h.textContent=d==='pad'?'PRESS B TO FLIP':isTouch?'TAP ANYWHERE TO FLIP':'PRESS F OR SPACE TO FLIP';
+  if($('sDev'))$('sDev').textContent=DEV_NAME[d];}
+function openDevice(from){devReturn=from;const sug=devSuggest();document.querySelectorAll('#devScr .dev').forEach(e=>{const s=e.dataset.dev===(DEV||sug);e.classList.toggle('sug',s);e.querySelector('i').textContent=DEV?(e.dataset.dev===DEV?'CURRENT':''):(s?'LOOKS LIKE THIS ONE':'');});
+  $('devBack').classList.toggle('hide',!from);$('devNote').textContent='';show('devScr');navFocus(document.querySelector('#devScr .dev.sug'));}
+document.querySelectorAll('#devScr .dev').forEach(e=>onTap(e,()=>{applyDevice(e.dataset.dev);if(devReturn==='settings'){buildSet();show('settings');}else show('title');navClear();}));
+onTap($('devBack'),()=>{if(devReturn==='settings'){buildSet();show('settings');}else show('title');});
+onTap($('sDev'),()=>openDevice('settings'));
+{const bs=buildSet;buildSet=function(){bs();$('sDev').textContent=DEV_NAME[DEV]||'Choose';};}
+// ---------- menu navigation with a controller ----------
+let NAVF=null;
+function navActive(){const scr=[...document.querySelectorAll('.scr')].find(e=>!e.classList.contains('hide'));return scr||null;}
+function navItems(){const scr=navActive();if(!scr)return [];return [...scr.querySelectorAll('.go,.node,.item,.chip,.dev,.slot .go,input')].filter(e=>{if(e.classList.contains('hide')||e.closest('.hide'))return false;const r=e.getBoundingClientRect();return r.width>4&&r.height>4&&getComputedStyle(e).visibility!=='hidden';});}
+function navClear(){if(NAVF)NAVF.classList.remove('navf');NAVF=null;}
+function navFocus(e){navClear();if(!e)return;NAVF=e;e.classList.add('navf');try{e.scrollIntoView({block:'nearest',inline:'nearest'});}catch(x){}}
+function navMove(dx,dy){const it=navItems();if(!it.length)return;if(!NAVF||!it.includes(NAVF)){navFocus(it[0]);return;}
+  const a=NAVF.getBoundingClientRect(),ax=a.left+a.width/2,ay=a.top+a.height/2;let best=null,bd=1e9;
+  for(const e of it){if(e===NAVF)continue;const r=e.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2,ddx=x-ax,ddy=y-ay;
+    const along=dx?ddx*dx:ddy*dy,across=dx?Math.abs(ddy):Math.abs(ddx);if(along<=4)continue;const d=along+across*2.2;if(d<bd){bd=d;best=e;}}
+  if(best){navFocus(best);sfx('tap');}}
+function navPress(){if(!NAVF||!navItems().includes(NAVF)){navMove(0,1);return;}if(NAVF.tagName==='INPUT'){NAVF.focus();return;}NAVF.click();setTimeout(()=>{if(NAVF&&!navItems().includes(NAVF))navClear();},60);}
+function navBack(){const scr=navActive();if(!scr)return;const b=[...scr.querySelectorAll('.go')].find(e=>!e.closest('.hide')&&/^(back|leave room|resume|map)$/i.test(e.textContent.trim()));if(b)b.click();}
+// ---------- gamepad polling ----------
+// Standard mapping: 0 A, 1 B, 2 X, 3 Y, 4 LB, 5 RB, 8 View/Select, 9 Menu/Start, 12-15 D-pad up/down/left/right.
+function padPoll(){requestAnimationFrame(padPoll);let gp=null;try{const all=navigator.getGamepads?navigator.getGamepads():[];for(const p of all)if(p&&p.connected){gp=p;break;}}catch(e){}
+  if(!gp){if(PAD.any){PAD.l=PAD.r=PAD.j=0;PAD.any=false;}return;}PAD.any=true;
+  const b=i=>!!(gp.buttons[i]&&(gp.buttons[i].pressed||gp.buttons[i].value>.5)),down=i=>b(i)&&!PAD.prev[i];
+  const ax=gp.axes[0]||0,ay=gp.axes[1]||0,L=b(14)||ax<-.4,R=b(15)||ax>.4,U=b(12)||ay<-.55,D=b(13)||ay>.55;
+  const inGame=mode==='game'&&!paused;
+  if(inGame){PAD.l=L?1:0;PAD.r=R?1:0;const j=b(0);if(j&&!PAD.prev[0])pressJump();PAD.j=j?1:0;
+    if(down(1)||down(2)||down(3)||down(4)||down(5)||down(12)||down(13))pressFlip();
+    if(down(9)||down(8))UI.pause();}
+  else{PAD.l=PAD.r=PAD.j=0;const dir=L?'l':R?'r':U?'u':D?'d':null,now=performance.now();
+    if(dir&&(dir!==PAD.lastDir||now>PAD.navT)){PAD.navT=now+(dir!==PAD.lastDir?380:150);PAD.lastDir=dir;navMove(dir==='l'?-1:dir==='r'?1:0,dir==='u'?-1:dir==='d'?1:0);}
+    if(!dir)PAD.lastDir=null;
+    if(down(0))navPress();if(down(1))navBack();
+    if(mode==='game'&&paused&&(down(9)||down(8)))UI.resume();
+    if(typeof titleOn==='function'&&titleOn()&&(down(2)||down(3)))menuFlip();}
+  for(let i=0;i<gp.buttons.length;i++)PAD.prev[i]=b(i);}
+addEventListener('gamepadconnected',()=>{toast('Controller connected');if(!DEV&&$('devScr')&&!$('devScr').classList.contains('hide'))openDevice(null);});
+requestAnimationFrame(padPoll);
+window.__cube.PAD=PAD;window.__cube.applyDevice=applyDevice;window.__cube.navMove=navMove;window.__cube.navPress=navPress;
+if(!DEV)openDevice(null);
+// ================= MUSIC v0.21 =================
+// Generated background music: soft pads, plucked arpeggios, a slow bass and the odd bell, through a long
+// reverb and an echo, in the spirit of calm runner soundtracks. Nothing is sampled; every note is synthesized
+// here, so there is nothing to license. Each biome has its own key, scale, chord loop and tempo; boss chases
+// add a pulse and a drum; Survival is tense. A short sting plays when a new level starts.
+const MUS={bus:null,rev:null,dly:null,ctx:null,cur:null,want:null,mood:null,nextT:0,step:0,chord:0,fade:null,noise:null};
+// scales as semitone steps from the root
+const SCL={maj:[0,2,4,7,9],lyd:[0,2,4,6,7,9,11],dor:[0,2,3,5,7,9,10],min:[0,2,3,7,8],phr:[0,1,3,5,7,8,10],mix:[0,2,4,5,7,9,10]};
+// chord loops as scale-degree roots (triads built from the scale)
+const MOODS={
+ menu:{root:57,s:'lyd',prog:[0,4,5,3],bpm:68,bright:.55,arp:.55,bell:.18},
+ t0:{root:50,s:'dor',prog:[0,3,4,2],bpm:84,bright:.45,arp:.7,bell:.08},   // Factory
+ t1:{root:55,s:'maj',prog:[0,3,4,2],bpm:76,bright:.7,arp:.6,bell:.2},     // Meadow
+ t2:{root:52,s:'lyd',prog:[0,5,3,4],bpm:62,bright:.5,arp:.4,bell:.3},     // Hanging Water
+ t3:{root:45,s:'phr',prog:[0,1,5,4],bpm:92,bright:.4,arp:.75,bell:.04},   // Furnace
+ t4:{root:53,s:'dor',prog:[0,4,2,3],bpm:70,bright:.5,arp:.5,bell:.15},    // Forest
+ t5:{root:57,s:'maj',prog:[0,4,3,4],bpm:74,bright:.75,arp:.55,bell:.22},  // Beach
+ t6:{root:50,s:'mix',prog:[0,6,3,0],bpm:80,bright:.55,arp:.5,bell:.12},   // Town
+ t7:{root:52,s:'min',prog:[0,3,4,2],bpm:66,bright:.6,arp:.45,bell:.28},   // Mountain
+ t8:{root:48,s:'lyd',prog:[0,1,5,4],bpm:72,bright:.65,arp:.6,bell:.25},   // Citadel
+ t9:{root:47,s:'dor',prog:[0,2,3,4],bpm:70,bright:.35,arp:.45,bell:.1},   // Decayed Factory
+ t10:{root:55,s:'mix',prog:[0,6,3,4],bpm:78,bright:.65,arp:.6,bell:.18},  // Ravine
+ t11:{root:49,s:'phr',prog:[0,5,6,4],bpm:60,bright:.3,arp:.4,bell:.35},   // Caves
+ boss:{root:45,s:'min',prog:[0,4,3,4],bpm:126,bright:.55,arp:.9,bell:0,pulse:1,drum:1},
+ surv:{root:43,s:'phr',prog:[0,1,0,5],bpm:132,bright:.5,arp:.85,bell:0,pulse:1,drum:1}};
+const mtof=m=>440*Math.pow(2,(m-69)/12);
+function musVol(){return (SET.music===undefined?.7:SET.music)*SET.vol*.55;}
+function musInit(){if(!AC||MUS.ctx===AC)return;MUS.ctx=AC;MUS.cur=null;MUS.nextT=0;
+  MUS.bus=AC.createGain();MUS.bus.gain.value=0;MUS.bus.connect(AC.destination);
+  const len=Math.floor(AC.sampleRate*3.2),ir=AC.createBuffer(2,len,AC.sampleRate);for(let c=0;c<2;c++){const d=ir.getChannelData(c);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,2.6);}
+  MUS.rev=AC.createConvolver();MUS.rev.buffer=ir;const rg=AC.createGain();rg.gain.value=.55;MUS.rev.connect(rg);rg.connect(MUS.bus);
+  MUS.dly=AC.createDelay(2);const fb=AC.createGain();fb.gain.value=.38;const dlp=AC.createBiquadFilter();dlp.type='lowpass';dlp.frequency.value=2400;
+  MUS.dly.connect(dlp);dlp.connect(fb);fb.connect(MUS.dly);dlp.connect(MUS.bus);dlp.connect(MUS.rev);
+  const nb=AC.createBuffer(1,AC.sampleRate*.5,AC.sampleRate),nd=nb.getChannelData(0);for(let i=0;i<nd.length;i++)nd[i]=Math.random()*2-1;MUS.noise=nb;}
+function mOut(node,dry,wet,echo){const g=AC.createGain();g.gain.value=dry;node.connect(g);g.connect(MUS.bus);if(wet){const w=AC.createGain();w.gain.value=wet;node.connect(w);w.connect(MUS.rev);}if(echo){const e=AC.createGain();e.gain.value=echo;node.connect(e);e.connect(MUS.dly);}}
+function vPad(fs,t,dur,br){const f=AC.createBiquadFilter();f.type='lowpass';f.frequency.setValueAtTime(380+br*900,t);f.Q.value=.4;const g=AC.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.055,t+dur*.35);g.gain.setValueAtTime(.055,t+dur*.7);g.gain.linearRampToValueAtTime(0,t+dur+1.2);
+  for(const fr of fs)for(const det of [-7,6]){const o=AC.createOscillator();o.type='sawtooth';o.frequency.value=fr;o.detune.value=det;o.connect(f);o.start(t);o.stop(t+dur+1.3);}
+  f.connect(g);mOut(g,.6,.8,0);}
+function vPluck(fr,t,v,br){const o=AC.createOscillator(),o2=AC.createOscillator(),g=AC.createGain(),f=AC.createBiquadFilter();o.type='triangle';o.frequency.value=fr;o2.type='sine';o2.frequency.value=fr*2;
+  f.type='lowpass';f.frequency.setValueAtTime(1200+br*3000,t);f.frequency.exponentialRampToValueAtTime(500,t+.5);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.008);g.gain.exponentialRampToValueAtTime(.0005,t+.9);
+  o.connect(f);o2.connect(f);f.connect(g);o.start(t);o2.start(t);o.stop(t+1);o2.stop(t+1);mOut(g,.7,.45,.35);}
+function vBass(fr,t,dur,v){const o=AC.createOscillator(),g=AC.createGain();o.type='sine';o.frequency.value=fr;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.04);g.gain.setTargetAtTime(0,t+dur*.6,.25);o.connect(g);o.start(t);o.stop(t+dur+1);mOut(g,.9,.1,0);}
+function vBell(fr,t,v){for(const [r,a,d] of [[1,1,3.2],[2.76,.35,1.6],[5.4,.15,.8]]){const o=AC.createOscillator(),g=AC.createGain();o.type='sine';o.frequency.value=fr*r;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v*a,t+.005);g.gain.exponentialRampToValueAtTime(.0003,t+d);o.connect(g);o.start(t);o.stop(t+d+.1);mOut(g,.5,.9,.4);}}
+function vKick(t,v){const o=AC.createOscillator(),g=AC.createGain();o.frequency.setValueAtTime(130,t);o.frequency.exponentialRampToValueAtTime(42,t+.16);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+.3);o.connect(g);o.start(t);o.stop(t+.32);mOut(g,.9,.05,0);}
+function vHat(t,v){const s=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain();s.buffer=MUS.noise;f.type='highpass';f.frequency.value=7000;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+.05);s.connect(f);f.connect(g);s.start(t);s.stop(t+.06);mOut(g,.6,.1,0);}
+function chordNotes(M,deg){const sc=SCL[M.s],n=sc.length,o=[];for(const k of [0,2,4]){const i=deg+k,oct=Math.floor(i/n);o.push(M.root+sc[((i%n)+n)%n]+12*oct);}return o;}
+function scaleNote(M,i){const sc=SCL[M.s],n=sc.length,oct=Math.floor(i/n);return M.root+sc[((i%n)+n)%n]+12*oct;}
+// one eighth-note step of the current mood
+function musStep(t){const M=MUS.mood;if(!M)return;const st=MUS.step++,beat=60/M.bpm,stepsPerChord=16,inChord=st%stepsPerChord;
+  if(inChord===0)MUS.chord=(MUS.chord+1)%M.prog.length;const deg=M.prog[MUS.chord],ch=chordNotes(M,deg);
+  if(inChord===0)vPad(ch.map(m=>mtof(m)),t,beat*8,M.bright);
+  if(inChord===0||inChord===8||(M.pulse&&inChord%2===0))vBass(mtof(ch[0]-24),t,M.pulse?beat*.9:beat*3.5,M.pulse?.16:.2);
+  // arpeggio walks up and down the chord, with a passing scale note now and then
+  const pat=[0,1,2,3,2,1,4,2],k=pat[st%8];const r=Math.random();
+  if(r<M.arp){let m;if(k<3)m=ch[k]+12;else if(k===3)m=ch[0]+24;else m=scaleNote(M,deg+5+Math.floor(Math.random()*2))+12;vPluck(mtof(m),t,M.pulse?.075:.09,M.bright);}
+  if(M.bell&&inChord===4&&Math.random()<M.bell)vBell(mtof(ch[Math.floor(Math.random()*3)]+24),t,.05);
+  if(M.drum){if(st%4===0)vKick(t,.32);if(st%2===1)vHat(t,.05);if(st%8===4)vHat(t,.09);}}
+function musWant(){if(typeof mode==='undefined')return 'menu';if(mode==='game'&&G_){if(G_.surv)return 'surv';if((G_.boss||G_.rush)&&!G_.stall)return 'boss';const z=G_.zone?G_.zone[Math.max(0,Math.min(G_.W-1,Math.floor(P.x/T)))]:0;return 't'+(z||0);}
+  if(mode==='load'&&typeof loadLi!=='undefined'){const L=LEVELS[loadLi];return L&&L.boss?'boss':'t'+((L&&L.theme)||0);}return 'menu';}
+function musTick(){try{if(!AC||AC.state!=='running')return;if(!SND.on||!SET.music){if(MUS.bus){MUS.bus.gain.cancelScheduledValues(AC.currentTime);MUS.bus.gain.setValueAtTime(0,AC.currentTime);}MUS.cur=null;MUS.mood=null;return;}musInit();const want=musWant(),now=AC.currentTime,vol=musVol();
+  if(want!==MUS.cur){MUS.cur=want;const g=MUS.bus.gain;g.cancelScheduledValues(now);g.setValueAtTime(g.value,now);g.linearRampToValueAtTime(0,now+.9);
+    setTimeout(()=>{if(MUS.cur!==want)return;MUS.mood=MOODS[want]||MOODS.t0;MUS.step=0;MUS.chord=-1;MUS.nextT=AC.currentTime+.05;const g2=MUS.bus.gain;g2.cancelScheduledValues(AC.currentTime);g2.setValueAtTime(0,AC.currentTime);g2.linearRampToValueAtTime(musVol(),AC.currentTime+2.2);},950);}
+  else if(MUS.mood&&Math.abs(MUS.bus.gain.value-vol)>.02&&now>MUS.nextT-1){MUS.bus.gain.setTargetAtTime(vol,now,.3);}
+  if(!MUS.mood)return;if(MUS.nextT<now)MUS.nextT=now+.05;const stepDur=60/MUS.mood.bpm/2;
+  while(MUS.nextT<now+.35){musStep(MUS.nextT);MUS.nextT+=stepDur;}}catch(e){}}
+setInterval(musTick,90);
+// ---------- stings ----------
+// new level: a rising chime over the level's own key; new part: two soft notes
+function musSting(kind,theme){try{if(!AC||AC.state!=='running'||!SND.on)return;musInit();const M=MOODS[kind==='boss'?'boss':'t'+(theme||0)]||MOODS.t0,t=AC.currentTime+.05,v=Math.max(.04,.11*SET.vol*((SET.music===undefined?.7:SET.music)+.3));
+  const g=AC.createGain();g.gain.value=1;g.connect(MUS.rev);g.connect(AC.destination);
+  if(kind==='part'){[0,4].forEach((d,i)=>vBellTo(mtof(scaleNote(M,d)+24),t+i*.16,v*.6,g));return;}
+  const seq=kind==='boss'?[0,2,4,7]:[0,2,4,5,7];seq.forEach((d,i)=>vBellTo(mtof(scaleNote(M,d)+12+(i>3?12:0)),t+i*.11,v,g));
+  const sw=AC.createOscillator(),sg=AC.createGain(),sf=AC.createBiquadFilter();sw.type='sawtooth';sw.frequency.value=mtof(M.root-12);sf.type='lowpass';sf.frequency.setValueAtTime(200,t);sf.frequency.exponentialRampToValueAtTime(1800,t+.8);sf.frequency.exponentialRampToValueAtTime(300,t+2);
+  sg.gain.setValueAtTime(0,t);sg.gain.linearRampToValueAtTime(v*.5,t+.4);sg.gain.exponentialRampToValueAtTime(.0005,t+2.2);sw.connect(sf);sf.connect(sg);sg.connect(g);sw.start(t);sw.stop(t+2.3);
+  if(kind==='boss'){vKickTo(t,v*2.4,g);vKickTo(t+.44,v*2,g);}}catch(e){}}
+function vBellTo(fr,t,v,out){for(const [r,a,d] of [[1,1,2.4],[2.76,.3,1.2],[5.4,.12,.6]]){const o=AC.createOscillator(),g=AC.createGain();o.type='sine';o.frequency.value=fr*r;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v*a,t+.004);g.gain.exponentialRampToValueAtTime(.0003,t+d);o.connect(g);g.connect(out);o.start(t);o.stop(t+d+.1);}}
+function vKickTo(t,v,out){const o=AC.createOscillator(),g=AC.createGain();o.frequency.setValueAtTime(110,t);o.frequency.exponentialRampToValueAtTime(38,t+.3);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+.5);o.connect(g);g.connect(out);o.start(t);o.stop(t+.52);}
+window.__cube.MUS=MUS;window.__cube.musSting=musSting;
 })();
 </script>
 </body></html>
