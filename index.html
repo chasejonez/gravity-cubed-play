@@ -574,11 +574,11 @@ const LEVELS=[
  {id:'walls',area:1,name:'The Factory',theme:0,parts:[
   {name:'The First Room',segs:[['start',{cape:1,say:0}],['steps',{crown:1,say:1}],['gap',{say:2}],['run',{n:6,npc:'foreman'}],['conveyor',{n:2,say:70}],['spikes',{}],['saws',{say:11}],['run',{n:3}],['lasers',{n:3,say:14}],['run',{n:3}]]},
   {name:'Assembly',segs:[['conveyor',{n:3}],['pistons',{n:3,say:15}],['glines',{say:12}],['run',{n:3}],['lasers',{n:4}],['saws',{}],['conveyor',{n:2}],['run',{n:3}]]},
-  {name:'The Machine',segs:[['corridor',{say:8}],['bench',{say:10}],['pistons',{n:4}],['conveyor',{n:3}],['glines',{}],['lasers',{n:3}],['saws',{}],['finale',{say:13}],['exit',{}]]}]},
+  {name:'The Machine',segs:[['corridor',{say:8}],['bench',{say:10}],['pistons',{n:4}],['conveyor',{n:3}],['glines',{}],['lasers',{n:3}],['saws',{}],['finale',{say:13}],['pistons',{n:3}],['exit',{}]]}]},
  {id:'crusher',area:1,boss:1,pursuer:'crusher',name:'The Crusher',theme:0,fmt:'Assembly line: short runs between collapsing catwalks',parts:[
-  {name:'Conveyors', theme:0,wall:236,segs:[['start',{say:60}],['bossrun',{n:17,pits:[8]}],['catwalk',{}],['bossrun',{n:16}],['bob',{k:'belt'}],['catwalk',{}],['core',{}]]},
-  {name:'Grind', theme:0,wall:242,segs:[['bob',{k:'spikes'}],['bossrun',{n:16,pits:[6]}],['catwalk',{}],['bossrun',{n:17,pits:[9]}],['catwalk',{}],['core',{}]]},
-  {name:'The Press', theme:0,wall:248,segs:[['catwalk',{}],['bossrun',{n:18,pits:[8]}],['catwalk',{}],['bossrun',{n:15}],['bob',{k:'lowroof'}],['core',{}],['exit',{}]]}]},
+  {name:'Conveyors', theme:0,wall:236,segs:[['start',{say:60}],['bossrun',{n:17,pits:[8]}],['catwalk',{}],['bossrun',{n:16}],['bob',{k:'belt'}],['catwalk',{}],['conveyor',{n:2}],['core',{}]]},
+  {name:'Grind', theme:0,wall:242,segs:[['bob',{k:'spikes'}],['bossrun',{n:16,pits:[6]}],['catwalk',{}],['bossrun',{n:17,pits:[9]}],['catwalk',{}],['saws',{}],['core',{}]]},
+  {name:'The Press', theme:0,wall:248,segs:[['catwalk',{}],['bossrun',{n:18,pits:[8]}],['catwalk',{}],['bossrun',{n:15}],['bob',{k:'lowroof'}],['pistons',{n:3}],['core',{}],['exit',{}]]}]},
  {id:'decay',area:2,name:'The Decayed Factory',theme:9,parts:[
   {name:'Leaking Halls',theme:9,segs:[['start',{say:120}],['run',{n:3}],['drips',{}],['run',{n:3}],['rotfloor',{}],['steps',{}]]},
   {name:'The Scrap Line',theme:9,segs:[['wrecking',{}],['run',{n:3}],['sludge',{}],['gap',{}],['drips',{}]]},
@@ -586,7 +586,7 @@ const LEVELS=[
  {id:'rust',area:2,boss:1,pursuer:'rust',name:'The Rust Crusher',theme:9,fmt:'The old machine never got the message',parts:[
   {name:'Scrap Rain',theme:9,wall:232,segs:[['start',{say:121}],['bossrun',{n:18,pits:[8]}],['bob',{k:'drops',art:'scrap'}],['bossrun',{n:14}],['core',{}]]},
   {name:'Overgrown Gears',theme:9,wall:238,segs:[['bossrun',{n:18,pits:[7]}],['bob',{k:'spikes'}],['bossrun',{n:14}],['core',{}]]},
-  {name:'The Compactor',theme:9,wall:244,segs:[['bossrun',{n:16,pits:[6]}],['bob',{k:'lowroof'}],['bossrun',{n:16}],['core',{}],['exit',{}]]}]},
+  {name:'The Compactor',theme:9,wall:244,segs:[['bossrun',{n:16,pits:[6]}],['bob',{k:'lowroof'}],['bossrun',{n:16}],['pistons',{n:3}],['core',{}],['exit',{}]]}]},
  {id:'meadow',area:3,name:'The Meadow',theme:1,parts:[
   {name:'The Green Door',segs:[['start',{say:20}],['run',{n:4}],['bouncecliff',{pip:1,say:21}],['run',{n:12,npc:'moss'}],['gap',{}],['spikes',{n:2}],['updraft',{say:25}],['leaves',{say:22}],['run',{n:3}]]},
   {name:'Overgrowth',segs:[['mushchain',{say:26}],['bigtree',{}],['steps',{}],['bouncecliff',{}],['updraft',{}],['gap',{}],['leaves',{}],['bigtree',{}],['mushchain',{}],['run',{n:3}]]},
@@ -596,28 +596,28 @@ const LEVELS=[
   {name:'Root', theme:1,wall:250,segs:[['bossrun',{n:20,pits:[6,14]}],['weave',{}],['weave',{}],['core',{}],['bossrun',{n:16}],['bob',{k:'pits'}],['core',{}],['exit',{}]]}]},
  {id:'ravine',area:4,name:'The Ravine',theme:10,parts:[
   {name:'Cliffside',theme:10,segs:[['start',{say:122}],['run',{n:3}],['ledges',{}],['run',{n:3}],['bats',{}]]},
-  {name:'Echoing Walls',theme:10,segs:[['landslide',{}],['gap',{}],['ledges',{}],['steps',{}]]},
-  {name:'The Narrow Pass',theme:10,segs:[['bats',{}],['landslide',{}],['run',{n:4}],['exit',{}]]}]},
+  {name:'Echoing Walls',theme:10,segs:[['landslide',{}],['gap',{}],['bats',{}],['ledges',{}],['steps',{}]]},
+  {name:'The Narrow Pass',theme:10,segs:[['bats',{}],['landslide',{}],['run',{n:4}],['corridor',{}],['exit',{}]]}]},
  {id:'condor',area:4,boss:1,pursuer:'condor',name:'The Stone Condor',theme:10,fmt:'It dives from the cliffs',parts:[
   {name:'Cliff Jumps',theme:10,wall:236,segs:[['start',{say:123}],['bossrun',{n:18,pits:[9]}],['bob',{k:'pits'}],['bossrun',{n:14}],['core',{}]]},
-  {name:'Rockfall',theme:10,wall:242,segs:[['bossrun',{n:16,pits:[6]}],['bob',{k:'drops',art:'rock'}],['bossrun',{n:16}],['core',{}]]},
+  {name:'Rockfall',theme:10,wall:242,segs:[['bossrun',{n:16,pits:[6]}],['bob',{k:'drops',art:'rock'}],['bossrun',{n:16}],['landslide',{}],['core',{}]]},
   {name:'The Gorge',theme:10,wall:248,segs:[['bossrun',{n:18}],['bob',{k:'spikes'}],['bossrun',{n:14,pits:[7]}],['core',{}],['exit',{}]]}]},
  {id:'forest',area:5,name:'The Forest',theme:4,parts:[
   {name:'Old Growth',segs:[['start',{say:71}],['run',{n:8,npc:'owl'}],['bigtree',{}],['canopy',{hs:[1,2,3,2],say:72}],['gap',{}],['logs',{say:91}],['run',{n:3}],['canopy',{hs:[2,3,2]}],['run',{n:3}]]},
   {name:'The Hollow',segs:[['ceilwalk',{len:15,visor:1,say:73}],['crumble',{}],['logs',{}],['teeth',{say:92}],['canopy',{hs:[1,2,3,4,3]}],['run',{n:3}]]},
   {name:'Deepwood',segs:[['canopy',{hs:[2,3,2,1]}],['bigtree',{}],['logs',{}],['crumble',{}],['teeth',{}],['ceilwalk',{len:13}],['logs',{}],['spikes',{}],['exit',{}]]}]},
  {id:'rot',area:5,boss:1,pursuer:'rot',name:'The Rot Stag',theme:4,fx:'fog',fmt:'Spore fog. Long hunts boxed in by falling trees',parts:[
-  {name:'Spores', theme:4,wall:234,segs:[['start',{say:74}],['bob',{k:'drops',art:'spore'}],['treefall',{}],['bossrun',{n:26,pits:[9,18]}],['treefall',{}],['core',{}]]},
+  {name:'Spores', theme:4,wall:234,segs:[['start',{say:74}],['bob',{k:'drops',art:'spore'}],['treefall',{}],['bossrun',{n:26,pits:[9,18]}],['treefall',{}],['mushchain',{}],['core',{}]]},
   {name:'Blight', theme:4,wall:240,segs:[['bob',{k:'dark'}],['treefall',{}],['bossrun',{n:28,pits:[7,16,22]}],['treefall',{}],['core',{}]]},
   {name:'Mulch', theme:4,wall:246,segs:[['bob',{k:'slow'}],['treefall',{}],['bossrun',{n:30,pits:[8,15,23]}],['core',{}],['exit',{}]]}]},
  {id:'beach',area:6,name:'The Beach',theme:5,parts:[
   {name:'Shoreline',segs:[['start',{say:75}],['run',{n:8,npc:'gull'}],['crabs',{n:2,say:76}],['gap',{}],['waves',{say:77}],['spikes',{}],['crabs',{n:3}],['run',{n:3}]]},
   {name:'Tidepools',segs:[['clams',{say:93}],['tidepool',{}],['crabs',{n:2}],['waves',{}],['movplat',{antenna:1,say:94}],['tidepool',{}],['crabs',{n:2}],['run',{n:3}]]},
-  {name:'The Pier',segs:[['crabs',{n:3}],['clams',{}],['waves',{}],['movplat',{}],['gap',{}],['crabs',{n:2}],['clams',{}],['exit',{}]]}]},
+  {name:'The Pier',segs:[['crabs',{n:3}],['clams',{}],['waves',{}],['movplat',{}],['gap',{}],['crabs',{n:2}],['clams',{}],['crumble',{}],['exit',{}]]}]},
  {id:'tide',area:6,boss:1,pursuer:'tide',name:'The King Crab',theme:5,fx:'flood',fmt:'The tide comes in: sand, then quicksand, then open water',parts:[
   {name:'Surge', theme:5,wall:214,segs:[['start',{say:79}],['bob',{k:'belt'}],['bossrun',{n:24,pits:[8,16]}],['quicksand',{}],['core',{}]]},
   {name:'Swell', theme:5,wall:220,segs:[['bob',{k:'slow'}],['quicksand',{}],['bossrun',{n:16,pits:[7]}],['quicksand',{}],['core',{}]]},
-  {name:'Breaker', theme:5,wall:192,segs:[['bossrun',{n:22,water:1}],['bob',{k:'wcur'}],['bossrun',{n:18,water:1}],['core',{water:1}],['exit',{}]]}]},
+  {name:'Breaker', theme:5,wall:192,segs:[['bossrun',{n:22,water:1}],['bob',{k:'wcur'}],['bossrun',{n:18,water:1}],['waves',{}],['core',{water:1}],['exit',{}]]}]},
  {id:'water',area:7,name:'Hanging Water',theme:2,parts:[
   {name:'The Shallows',segs:[['start',{say:30}],['run',{n:3}],['wcalm',{n:12,float:1}],['wjelly',{say:31}],['wcalm',{n:5}],['wtunnel',{bubble:1}],['jets',{n:3,say:34}],['wcalm',{n:3}],['wdown',{say:32}],['wcalm',{n:6}],['jets',{n:4}],['wjelly',{}],['wcalm',{n:3}],['run',{n:3}]]},
   {name:'The Deep',segs:[['gap',{}],['wcalm',{n:4}],['jets',{n:4}],['wjelly',{}],['wdown',{}],['wtunnel',{}],['wcalm',{n:4}],['wjelly',{}],['wcalm',{n:5}],['jets',{n:3}],['wtunnel',{}],['wdown',{}],['wcalm',{n:6}],['run',{n:3}]]},
@@ -629,19 +629,19 @@ const LEVELS=[
   {name:'The Abyss', theme:2,wall:160,segs:[['rapids',{}],['wjelly',{}],['bossrun',{n:24,water:1}],['bob',{k:'wdark'}],['core',{water:1}],['exit',{}]]}]},
  {id:'fire',area:8,name:'The Furnace',theme:3,parts:[
   {name:'Embers',segs:[['start',{say:40}],['run',{n:3}],['basalt',{}],['vents',{say:41}],['firewheel',{n:2,say:43}],['gap',{}],['run',{n:6,npc:'cinder'}],['fireballs',{scorched:1}],['run',{n:3}],['vents',{}],['firewheel',{n:2}],['basalt',{}],['run',{n:3}]]},
-  {name:'The Forge',segs:[['hotplates',{say:42}],['firewheel',{n:3}],['vents',{}],['basalt',{}],['run',{n:3}],['hotplates',{}],['run',{n:3}],['firewheel',{n:3}],['fireballs',{}],['vents',{}],['run',{n:3}]]},
+  {name:'The Forge',segs:[['hotplates',{say:42}],['firewheel',{n:3}],['vents',{}],['basalt',{}],['run',{n:3}],['hotplates',{}],['run',{n:3}],['firewheel',{n:3}],['fireballs',{}],['vents',{}],['pistons',{n:3}],['run',{n:3}]]},
   {name:"Kiln's Gate",segs:[['firewheel',{n:3}],['run',{n:3}],['fireballs',{}],['hotplates',{}],['basalt',{}],['vents',{}],['firewheel',{n:2}],['hotplates',{}],['firewheel',{n:4}],['exit',{npc:'kiln'}]]}]},
  {id:'magma',area:8,boss:1,pursuer:'magma',name:'The Magma Salamander',theme:3,fx:'heat',fmt:'Sinking stones first, then runs over lava pits',parts:[
   {name:'Kindling', theme:3,wall:228,segs:[['start',{say:63}],['bob',{k:'drops',art:'ember'}],['sinkstones',{}],['bossrun',{n:22,pits:[8,15],lava:1}],['core',{}]]},
   {name:'Blaze', theme:3,wall:234,segs:[['bob',{k:'lava'}],['sinkstones',{}],['bossrun',{n:18,pits:[6,12],lava:1}],['sinkstones',{}],['core',{}]]},
-  {name:'Inferno', theme:3,wall:240,segs:[['bob',{k:'lava'}],['sinkstones',{}],['sinkstones',{}],['bossrun',{n:24,pits:[7,13,19],lava:1}],['core',{}],['exit',{}]]}]},
+  {name:'Inferno', theme:3,wall:240,segs:[['bob',{k:'lava'}],['sinkstones',{}],['sinkstones',{}],['bossrun',{n:24,pits:[7,13,19],lava:1}],['firewheel',{n:2}],['core',{}],['exit',{}]]}]},
  {id:'town',area:9,name:'The Town',theme:6,parts:[
   {name:'Market Lane',segs:[['start',{say:80}],['run',{n:8,npc:'lamp'}],['street',{say:81}],['steps',{}],['blocks',{hs:[2,3,4,3],say:82}],['run',{n:3}],['lifts',{say:95}],['run',{n:3}],['street',{}],['run',{n:3}]]},
-  {name:'Rooftops',segs:[['blocks',{hs:[1,2,3,4,3,2]}],['m',{t:'spikes',say:96}],['street',{}],['lifts',{}],['m',{t:'gap'}],['blocks',{hs:[2,3,2]}],['run',{n:3}]]},
-  {name:'Old Quarter',segs:[['street',{}],['lifts',{}],['blocks',{hs:[2,3,4,3]}],['m',{t:'blocks',hs:[1,2,1]}],['street',{}],['m',{t:'steps'}],['lifts',{}],['exit',{}]]}]},
+  {name:'Rooftops',segs:[['blocks',{hs:[1,2,3,4,3,2]}],['m',{t:'spikes',say:96}],['street',{}],['lifts',{}],['m',{t:'gap'}],['blocks',{hs:[2,3,2]}],['crumble',{}],['run',{n:3}]]},
+  {name:'Old Quarter',segs:[['street',{}],['lifts',{}],['blocks',{hs:[2,3,4,3]}],['m',{t:'blocks',hs:[1,2,1]}],['street',{}],['m',{t:'steps'}],['lifts',{}],['crumble',{}],['exit',{}]]}]},
  {id:'blackout',area:9,boss:1,pursuer:'blackout',name:'The Lamp-Eater',theme:6,fx:'dark',fmt:'In the dark. Each core you break turns some light back on',parts:[
   {name:'Dusk', theme:6,wall:230,segs:[['start',{say:84}],['bob',{k:'spikes'}],['sparks',{}],['bossrun',{n:24,pits:[10]}],['core',{}]]},
-  {name:'Curfew', theme:6,wall:236,segs:[['bob',{k:'lowroof'}],['sparks',{}],['bossrun',{n:22,pits:[7,15]}],['core',{}]]},
+  {name:'Curfew', theme:6,wall:236,segs:[['bob',{k:'lowroof'}],['sparks',{}],['bossrun',{n:22,pits:[7,15]}],['lasers',{n:3}],['core',{}]]},
   {name:'Lights Out', theme:6,wall:242,segs:[['sparks',{}],['bossrun',{n:17,pits:[7]}],['sparks',{}],['bossrun',{n:16}],['bob',{k:'dark'}],['core',{}],['exit',{}]]}]},
  {id:'mountain',area:10,name:'The Mountain',theme:7,parts:[
   {name:'Foothills',segs:[['start',{say:85}],['run',{n:8,npc:'climber'}],['icy',{say:86}],['gap',{}],['gusts',{say:87}],['icicles',{say:97}],['icy',{}],['run',{n:3}]]},
@@ -650,7 +650,7 @@ const LEVELS=[
  {id:'boss',area:10,boss:1,pursuer:'cold',name:'The Yeti',theme:7,fx:'snow',fmt:'Whiteout. Each part longer than the last, ending in a sprint',parts:[
   {name:'Avalanche', theme:7,wall:236,segs:[['start',{say:50}],['bob',{k:'drops',art:'snow'}],['bossrun',{n:16,pits:[8]}],['snowballs',{}],['core',{}]]},
   {name:'Whiteout', theme:7,wall:242,segs:[['bossrun',{n:22,pits:[7,15]}],['snowballs',{}],['bossrun',{n:14}],['bob',{k:'dark',white:1}],['core',{}]]},
-  {name:'The Peak', theme:7,wall:248,segs:[['bob',{k:'ice'}],['snowballs',{}],['snowballs',{}],['bossrun',{n:32,pits:[9,17,25]}],['core',{}],['exit',{}]]}]},
+  {name:'The Peak', theme:7,wall:248,segs:[['bob',{k:'ice'}],['snowballs',{}],['snowballs',{}],['bossrun',{n:32,pits:[9,17,25]}],['icicles',{}],['core',{}],['exit',{}]]}]},
  {id:'caves',area:11,name:'The Caves',theme:11,parts:[
   {name:'Glowing Hollow',theme:11,segs:[['start',{say:124}],['run',{n:3}],['glowdark',{}],['run',{n:3}],['crystals',{}]]},
   {name:'The Old Mine',theme:11,segs:[['minecart',{}],['steps',{}],['crystals',{}],['run',{n:3}]]},
@@ -658,7 +658,7 @@ const LEVELS=[
  {id:'centi',area:11,boss:1,pursuer:'centi',name:'The Crystal Centipede',theme:11,fmt:'It tunnels through the crystal',parts:[
   {name:'Burrows',theme:11,wall:236,segs:[['start',{say:125}],['bossrun',{n:18,pits:[8]}],['bob',{k:'pits'}],['bossrun',{n:14}],['core',{}]]},
   {name:'Crystal Maze',theme:11,wall:242,segs:[['bossrun',{n:18,pits:[6]}],['bob',{k:'spikes'}],['bossrun',{n:14}],['core',{}]]},
-  {name:'The Narrows',theme:11,wall:248,segs:[['bossrun',{n:16,pits:[7]}],['bob',{k:'lowroof'}],['bossrun',{n:16}],['core',{}],['exit',{}]]}]},
+  {name:'The Narrows',theme:11,wall:248,segs:[['bossrun',{n:16,pits:[7]}],['bob',{k:'lowroof'}],['bossrun',{n:16}],['corridor',{}],['core',{}],['exit',{}]]}]},
  {id:'citadel',area:12,final:1,name:'The Citadel',theme:8,parts:[
   {name:'The Gate',segs:[['start',{say:90}],['run',{n:6}],['wordbridge',{words:['ONCE','UPON','A','TIME']}],['run',{n:3}],['arena',{ph:1,need:3}],['run',{n:3}]]},
   {name:'The Hall',segs:[['wordbridge',{words:['THE','CUBE','WAS','SMALL']}],['run',{n:3}],['arena',{ph:2,need:3}],['run',{n:3}]]},
@@ -2459,7 +2459,7 @@ function bxBot(E,landOK){const L=E.L;if(!L.bx||!L.bx.length)return false;const p
     if((k==='cloud'||k==='lob'||k==='rain'||k==='roll')&&A.g!==P.g&&A.t<4.6)return 'hold';
     if(k==='press'&&A.t<3.2&&P.g<0&&P.ground&&landOK){E.flip();return true;}
     if(k==='press'&&A.t<3.2&&P.g>0)return 'nojump';
-    if(k==='breath'&&A.t<1.75){const safe=A.up?P.g>0:P.g<0;if(safe)return 'hold';if(A.t<.95&&(P.ground||P.airFlip>0)&&(P.g>0||landOK||A.t>.65)){E.flip();return true;}}
+    if(k==='breath'&&A.t<1.75){const safe=A.up?P.g>0:P.g<0;if(safe)return 'hold';if(A.t<.95&&(P.ground||P.airFlip>0)&&(P.g>0||landOK||A.t>.4)){E.flip();return true;}}
     if(k==='geyser')for(const c of A.c){const s=A.t-c.t0,d=c.x-17-(P.x+30);if(s>-.35&&s<.6){if(d<0&&d>-64){E.r(1);return true;}if(d>=0&&d<70){E.r(0);return true;}}}
     if(k==='emerge')for(const c of A.c){if(A.t>=c.lock&&A.t<c.hit+.6&&c.x!==undefined){const d=c.x-26-(P.x+30);if(d>-30&&d<90){E.r(0);return true;}}}
     if(k==='cryswall'&&A.t>.5&&A.t<3.4){const d=A.x-9-(P.x+30);if(d<-48)continue;if(d<0)return true;if(d>160)continue;if(P.ground&&d<Math.max(50,Math.abs(P.vx)*.3)){E.jump();return true;}return true;}}
@@ -3097,7 +3097,7 @@ window.__cube={P,KB,SEG,LEVELS,buildLevel,get L(){return G_},get cp(){return cp}
   bot(li,c,maxT){this.minW=undefined;this.setup(li,c);const L=G_;const st={};let si=-1,t=0;const d0=deaths;KB.j=1;
     const E={P,L,get seg(){return L.segs[si]},r:v=>KB.r=v,l:v=>KB.l=v,jump:pressJump,flip:pressFlip};
     while(t<(maxT||400)){const px=P.x/T;let k=si;while(k+1<L.segs.length&&px>=L.segs[k+1].x0)k++;if(k!==si){si=k;st[si]={};const sg=L.segs[si];if(SEG[sg.t].init)SEG[sg.t].init(st[si],sg.p);}
-      const sg=L.segs[si];if(sg)SEG[sg.t].bot(st[si],px-sg.x0,E,sg.p);{const R=(L.bx||[]).find(a=>a.k==='roll'&&a.art==='duck');if(R){const live=R.b.some(b=>!b.gone&&b.x+b.r>P.x-10);if(R.g===P.g&&P.ground&&R.b.some(b=>!b.gone&&A_t(R,b)&&b.x-(P.x+30)<330&&b.x>P.x))E.flip();else if(live&&P.g!==R.g)flipQ=false;else if(!live&&P.g!==R.g&&P.ground&&!R.back){R.back=1;E.flip();}}}{const D=(L.bx||[]).find(a=>a.amb&&a.k==='rain'&&!a.p[0].hit);if(D&&D.g===P.g){const d=D.p[0].x-18-(P.x+30);if(d>-72&&d<-10)KB.r=1;else if(d>=-10&&d<110)KB.r=0;}}
+      const sg=L.segs[si];if(sg)SEG[sg.t].bot(st[si],px-sg.x0,E,sg.p);if(sg&&L.boss&&['pistons','saws','conveyor','firewheel','landslide','mushchain','icicles','corridor','waves','lasers'].includes(sg.t)&&px-sg.x0<1.2&&P.g<0&&P.ground)E.flip();{const R=(L.bx||[]).find(a=>a.k==='roll'&&a.art==='duck');if(R){const live=R.b.some(b=>!b.gone&&b.x+b.r>P.x-10);if(R.g===P.g&&P.ground&&R.b.some(b=>!b.gone&&A_t(R,b)&&b.x-(P.x+30)<330&&b.x>P.x))E.flip();else if(live&&P.g!==R.g)flipQ=false;else if(!live&&P.g!==R.g&&P.ground&&!R.back){R.back=1;E.flip();}}}{const D=(L.bx||[]).find(a=>a.amb&&a.k==='rain'&&!a.p[0].hit);if(D&&D.g===P.g){const d=D.p[0].x-18-(P.x+30);if(d>-72&&d<-10)KB.r=1;else if(d>=-10&&d<110)KB.r=0;}}
       step(DT);t+=DT;if(wall){const dd=(P.x-wall.x)/T;if(this.minW===undefined||dd<this.minW)this.minW=dd;}
       if(deaths>d0){KB.r=KB.l=0;const sg2=L.segs[si];return {died:1,seg:si,type:sg2.t,rx:+(P.x/T-sg2.x0).toFixed(2),y:Math.round(P.y),g:P.g,ph:JSON.stringify(st[si]).slice(0,60),t:+t.toFixed(1),wall:wall?+((P.x-wall.x)/T).toFixed(1):null};}
       if(won){KB.r=KB.l=0;return {won:1,minWall:this.minW!==undefined?+this.minW.toFixed(1):null,t:+t.toFixed(1),motes:L.motes.filter(m=>m.got).length+'/'+L.motes.length,W:L.W};}}
