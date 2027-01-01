@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<title>DEV · Gravity Cubed</title><meta name="apple-mobile-web-app-capable" content="yes"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><meta name="apple-mobile-web-app-title" content="Gravity Cubed"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#14121c">
+<title>DEV · Gravity Cubed</title><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><meta name="apple-mobile-web-app-title" content="Gravity Cubed"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#14121c">
 <style>
 html,body{margin:0;height:100%;background:#0b0d12;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;font-family:Georgia,'Times New Roman',serif;color:#eef1f7}
 canvas#c{display:block;position:fixed;inset:0;width:100%;height:100%}
@@ -3019,13 +3019,13 @@ function drawHerald(h,x,F,top,t){const k=h[0];
 const NEAR={walls:'factory',crusher:'factory',decay:'factory',rust:'factory',meadow:'grass',bramble:'grass',ravine:'rock',condor:'rock',forest:'forest',rot:'forest'};
 function drawNear(L,t){const k=NEAR[L.id];if(!k||LOWQ)return;const sp=1.45,sh=-cam*(sp-1),F=13*T,top=2*T;cx.save();cx.translate(sh,0);
   const a=cam-sh-60,b=cam-sh+VW+60;cx.globalAlpha=.85;
-  if(k==='factory'){for(let n=Math.floor(a/260);n*260<b;n++){const x=n*260+((n*97)%120),h=30+((n*53)%70);cx.fillStyle='#07080a';cx.fillRect(x,top-T,12,h+T);if(n%3===0){for(let y=top;y<top+h+40;y+=12)cx.fillRect(x+40,y,6,8);}}
+  if(k==='factory'){for(let n=Math.floor(a/260);n*260<b;n++){const x=n*260+(((n*97)%120+120)%120),h=30+(((n*53)%70+70)%70);cx.fillStyle='#07080a';cx.fillRect(x,top-T,12,h+T);if(n%3===0){for(let y=top;y<top+h+40;y+=12)cx.fillRect(x+40,y,6,8);}}
     for(let n=Math.floor(a/700);n*700<b;n++){const x=n*700+300;cx.fillStyle='#07080a';cx.fillRect(x,F+12,180,40);cx.fillRect(x+20,F+2,10,20);cx.fillRect(x+150,F+2,10,20);}}
-  else if(k==='grass'){cx.strokeStyle='#0c1a0a';cx.lineCap='round';for(let n=Math.floor(a/14);n*14<b;n++){const x=n*14,h=26+((n*37)%40),sw=Math.sin(t*1.5+n*.7)*6;cx.lineWidth=4;cx.beginPath();cx.moveTo(x,F+50);cx.quadraticCurveTo(x+sw*.5,F+50-h*.6,x+sw,F+50-h);cx.stroke();}cx.lineCap='butt';}
-  else if(k==='rock'){for(let n=Math.floor(a/420);n*420<b;n++){const x=n*420+((n*131)%160);cx.fillStyle='#120a0a';cx.beginPath();cx.moveTo(x-90,F+60);cx.lineTo(x-50,F+14);cx.lineTo(x-10,F+24);cx.lineTo(x+30,F+4);cx.lineTo(x+80,F+60);cx.fill();}}
-  else if(k==='forest'){for(let n=Math.floor(a/900);n*900<b;n++){const x=n*900+((n*211)%300);cx.globalAlpha=.55;cx.fillStyle='#050805';cx.fillRect(x,-UP*T,26,16*T+UP*T);cx.globalAlpha=.85;}
-    for(let n=Math.floor(a/18);n*18<b;n++){const x=n*18,h=14+((n*29)%22);cx.fillStyle='#060a05';cx.beginPath();cx.ellipse(x,F+30-h*.3,10,h*.6,0,0,6.29);cx.fill();}
-    for(let n=Math.floor(a/120);n*120<b;n++){const x=n*120+((n*41)%60),y=top-8+((n*17)%14);cx.fillStyle='#060a05';cx.beginPath();cx.ellipse(x,y,34,14,0,0,6.29);cx.fill();}}
+  else if(k==='grass'){cx.strokeStyle='#0c1a0a';cx.lineCap='round';for(let n=Math.floor(a/14);n*14<b;n++){const x=n*14,h=26+(((n*37)%40+40)%40),sw=Math.sin(t*1.5+n*.7)*6;cx.lineWidth=4;cx.beginPath();cx.moveTo(x,F+50);cx.quadraticCurveTo(x+sw*.5,F+50-h*.6,x+sw,F+50-h);cx.stroke();}cx.lineCap='butt';}
+  else if(k==='rock'){for(let n=Math.floor(a/420);n*420<b;n++){const x=n*420+(((n*131)%160+160)%160);cx.fillStyle='#120a0a';cx.beginPath();cx.moveTo(x-90,F+60);cx.lineTo(x-50,F+14);cx.lineTo(x-10,F+24);cx.lineTo(x+30,F+4);cx.lineTo(x+80,F+60);cx.fill();}}
+  else if(k==='forest'){for(let n=Math.floor(a/900);n*900<b;n++){const x=n*900+(((n*211)%300+300)%300);cx.globalAlpha=.55;cx.fillStyle='#050805';cx.fillRect(x,-UP*T,26,16*T+UP*T);cx.globalAlpha=.85;}
+    for(let n=Math.floor(a/18);n*18<b;n++){const x=n*18,h=14+(((n*29)%22+22)%22);cx.fillStyle='#060a05';cx.beginPath();cx.ellipse(x,F+30-h*.3,10,h*.6,0,0,6.29);cx.fill();}
+    for(let n=Math.floor(a/120);n*120<b;n++){const x=n*120+(((n*41)%60+60)%60),y=top-8+(((n*17)%14+14)%14);cx.fillStyle='#060a05';cx.beginPath();cx.ellipse(x,y,34,14,0,0,6.29);cx.fill();}}
   cx.restore();}
 // ---- art for every part's set piece (SEG.piece). Each entry draws its part's name into the world:
 // the solid blocks / roof / pits of the layout are dressed as the thing, and the open air around
