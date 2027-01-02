@@ -325,7 +325,7 @@ SEG.fireballs={w:()=>18,
 SEG.hotplates={w:()=>23,
   b(B,x,p,f){f(x+4,13,x+21,13,5);f(x+4,2,x+21,2,3);[7,12,17].forEach(a=>B.crumble(x+a,13,2,1));[[10,0],[15,.8],[20,1.6]].forEach(([a,ph])=>B.vent(x+a,-1,380,2.4,.6,ph));
     B.mote(x+8,12.6);B.mote(x+13,12.6);B.mote(x+18,12.6);B.mote(x+22,12.5);B.cp(x);},
-  bot(s,rx,E){const V=E.seg.vents,P=E.P;const seq=[[3.1,-1],[7.8,0],[12.8,1],[17.8,2]];s.ph=s.ph||0;
+  bot(s,rx,E){const V=E.seg.vents,P=E.P;const seq=[[3.1,-1],[7.8,0],[12.8,1],[17.8,2]];s.ph=s.ph||0;if(P.g<0){E.r(rx<2.5?1:0);if(P.ground)E.flip();return;}
     if(s.ph<4){const [px,vi]=seq[s.ph];if(s.air){E.r(1);if(P.ground&&rx>px+2.5){s.air=0;s.ph++;}}
       else{E.r(rx<px?1:0);if(rx>=px-.05&&P.ground&&(vi<0||V[vi].st===0)){E.jump();s.air=1;E.r(1);}}}
     else E.r(1);}};
@@ -644,6 +644,18 @@ SEG.wreck={w:()=>38,
   b(B,x,p,f){f(x+3,2,x+34,5,1);f(x+10,12,x+10,12,1);f(x+15,13,x+17,15,0);f(x+24,12,x+24,12,1);f(x+28,12,x+28,12,2);
     for(let i=0;i<12;i++)B.mote(x+5+i*2.4,i%2?10.6:8.8);B.chest(x+32.5,11.4,'wreck');B.setp('wreck',x+3,32);B.cp(x);},
   bot(s,rx,E){const P=E.P;E.r(1);if(P.g<0&&P.ground)E.flip();if(P.ground&&[[8.7,9.3],[13.9,14.5],[22.7,23.3],[26.9,27.4]].some(([a,b])=>rx>=a&&rx<b))E.jump();}};
+// ---- the Furnace: the burn. It fires and dies down; when it dies, the lava drains and the crust is walkable.
+SEG.crust={w:p=>p.w||22,b(B,x,p,f){const w=p.w||22;f(x+2,6,x+2,12,0);B.surge(x+3,x+w-1,{per:p.per||6,ph:p.ph||0,hi:(p.hi||8)*T,lava:1});B.mote(x+w/2,12.5);B.mote(x+w/2+3,2.6);B.cp(x);},bot(s,rx,E,p){const w=p.w||22;if(rx>=w-.6&&E.P.g<0&&E.P.ground){E.r(1);E.flip();return;}SEG.surge.bot(s,rx,E,{w});}};
+// the bellows: a blast of hot air across the forge, over lava troughs; hold still through it, go in the lull
+SEG.bellows={w:p=>6+(p.n||2)*7,b(B,x,p,f){const n=p.n||2,w=6+n*7;for(let i=0;i<n;i++)f(x+6+i*7,13,x+8+i*7,13,5);B.wind(x,x+w-1,{gust:-250,per:p.per||3.2,on:1.3,ph:p.ph||0,heat:1});for(let i=0;i<n;i++)B.mote(x+7+i*7,10);B.cp(x);},bot(s,rx,E,p){SEG.gustgap.bot(s,rx,E,p);}};
+// the trip hammers: they land on the beat, on a bar of hot iron
+SEG.hammers={w:p=>4+p.n*5,b(B,x,p,f){const bt=60/84;for(let i=0;i<p.n;i++){B.haz({k:'piston',hammer:1,x:x+3+i*5,w:2,per:bt*4,ph:i*bt*2});B.mote(x+6.5+i*5,12.5);}B.cp(x);},bot(s,rx,E,p){SEG.pistons.bot(s,rx,E);}};
+// the chimney: the way out, straight up into daylight
+SEG.chimney={w:()=>10,b(B,x,p,f){B.setp('chimney',x,10);B.cp(x);},bot(s,rx,E){E.r(1);}};
+// the Abyssal City's fallen columns: toppled from the floor and from the ceiling, in a slow current
+SEG.columns={w:()=>34,
+  b(B,x,p,f){B.water(x,x+33);B.curr(x,2,34,11,50,0);[[9,1],[15,-1],[21,1],[27,-1]].forEach(([a,d])=>{if(d>0){f(x+a,7,x+a,12,1);f(x+a,6,x+a,6,2);}else{f(x+a,2,x+a,7,1);f(x+a,8,x+a,8,3);}});B.mote(x+12,4);B.mote(x+18,10);B.mote(x+24,4);B.cp(x);},
+  bot(s,rx,E){E.r(1);const nx=[9,15,21,27].find(a=>a+.3>rx);const ty=nx===undefined?380:([9,21].includes(nx)?150:400);swimTo(E,ty);}};
 SEG.bossrun={w:p=>p.n,
   b(B,x,p,f){(p.pits||[]).forEach(a=>p.lava?f(x+a,13,x+a+1,13,5):f(x+a,13,x+a+1,15,0));if(p.water){B.water(x,x+p.n-1);B.strikeZone(x+1,x+p.n-2,1);}else B.strikeZone(x,x+p.n-2,0,(p.pits||[]).map(q=>x+q));for(let i=3;i<p.n-1;i+=4)B.mote(x+i+.5,(i/4)%2?2.4:12.5);},
   bot(s,rx,E,p){const P=E.P;E.r(1);const ks=E.L.strikes;
@@ -746,10 +758,18 @@ const LEVELS=[
   {name:'Drag', theme:2,wall:188,segs:[['rapids',{}],['bossrun',{n:16,water:1}],['bob',{k:'wcur'}],['core',{water:1}]]},
   {name:'The Drain', theme:2,wall:192,segs:[['bossrun',{n:14,water:1}],['bob',{k:'wdown'}],['rapids',{}],['core',{water:1}]]},
   {name:'The Abyss', theme:2,wall:160,segs:[['rapids',{}],['trench',{}],['wjelly',{}],['bossrun',{n:24,water:1}],['bob',{k:'wdark'}],['core',{water:1}],['exit',{}]]}]},
+ {id:'city',area:7,name:'The Abyssal City',theme:12,parts:[
+  {name:'The Drowned Gate',segs:[['start',{say:210}],['wcalm',{n:8}],['columns',{say:211}],['wcalm',{n:4}],['jets',{n:3,say:212}],['wcalm',{n:4}],['columns',{}],['wcalm',{n:3}]]},
+  {name:'The Street of Statues',segs:[['wtunnel',{say:213}],['wcalm',{n:3}],['jets',{n:4}],['wjelly',{say:214}],['wcalm',{n:3}],['columns',{}],['wtunnel',{}],['jets',{n:3}],['wcalm',{n:3}]]},
+  {name:'The Temple Steps',segs:[['wcalm',{n:4,say:215}],['columns',{collapse:110}],['wcalm',{n:4,collapse:110}],['jets',{n:3,collapse:110}],['columns',{collapse:110}],['wcalm',{n:8,collapse:110,say:216}],['exit',{}]]}]},
+ {id:'poseidon',area:7,boss:1,pursuer:'poseidon',name:'Poseidon',theme:12,fmt:'The god of the city, and his trident',parts:[
+  {name:'The Forum', theme:12,wall:186,segs:[['start',{say:217}],['bossrun',{n:18,water:1}],['rapids',{}],['core',{water:1}]]},
+  {name:'The Storm', theme:12,wall:190,segs:[['bossrun',{n:16,water:1}],['jets',{n:3}],['bossrun',{n:14,water:1}],['core',{water:1}]]},
+  {name:'The Throne', theme:12,wall:194,segs:[['rapids',{}],['bossrun',{n:22,water:1}],['trench',{}],['core',{water:1}],['exit',{}]]}]},
  {id:'fire',area:8,name:'The Furnace',theme:3,parts:[
-  {name:'Embers',segs:[['start',{say:40}],['run',{n:3}],['basalt',{}],['vents',{say:41}],['firewheel',{n:2,say:43}],['gap',{}],['run',{n:6,npc:'cinder'}],['fireballs',{scorched:1}],['run',{n:3}],['vents',{}],['firewheel',{n:2}],['basalt',{}],['run',{n:3}]]},
-  {name:'The Forge',segs:[['hotplates',{say:42}],['firewheel',{n:3}],['vents',{}],['basalt',{}],['run',{n:3}],['hotplates',{}],['run',{n:3}],['firewheel',{n:3}],['fireballs',{}],['vents',{}],['pistons',{n:3}],['run',{n:3}]]},
-  {name:"Kiln's Gate",segs:[['firewheel',{n:3}],['run',{n:3}],['fireballs',{}],['hotplates',{}],['basalt',{}],['vents',{}],['firewheel',{n:2}],['hotplates',{}],['firewheel',{n:4}],['exit',{npc:'kiln'}]]}]},
+  {name:'Embers',segs:[['start',{say:40}],['run',{n:3}],['crust',{say:200}],['run',{n:3}],['vents',{say:41}],['crust',{ph:2}],['run',{n:5,npc:'cinder'}],['basalt',{}],['crust',{ph:4,w:26}],['run',{n:3}]]},
+  {name:'The Forge',segs:[['hotplates',{say:42}],['bellows',{n:2,say:201}],['run',{n:2}],['hammers',{n:3,say:202}],['run',{n:3}],['hotplates',{}],['bellows',{n:3,ph:1}],['run',{n:2}],['hammers',{n:4}],['run',{n:3}]]},
+  {name:'The Crucible',segs:[['run',{n:4,say:203}],['sinkstones',{pour:150}],['vents',{pour:150}],['sinkstones',{pour:150}],['run',{n:4,pour:150}],['chimney',{say:204}],['exit',{npc:'kiln'}]]}]},
  {id:'magma',area:8,boss:1,pursuer:'magma',name:'The Magma Salamander',theme:3,fx:'heat',fmt:'Sinking stones first, then runs over lava pits',parts:[
   {name:'Kindling', theme:3,wall:228,segs:[['start',{say:63}],['bob',{k:'drops',art:'ember'}],['sinkstones',{}],['bossrun',{n:22,pits:[8,15],lava:1}],['core',{}]]},
   {name:'Blaze', theme:3,wall:234,segs:[['bob',{k:'lava'}],['sinkstones',{}],['bossrun',{n:18,pits:[6,12],lava:1}],['sinkstones',{}],['core',{}]]},
@@ -788,6 +808,9 @@ const LEVELS=[
   {name:'The Last Stretch',theme:4,segs:[['run',{n:12}],['logs',{}],['crumble',{}],['run',{n:12}],['icy',{}],['run',{n:46}],['tag',{exit:1}]]}]},
  {id:'stall',area:0,hidden:1,stall:1,name:"The Trader's Stall",theme:6,parts:[{name:'The Stall',theme:6,segs:[['stall',{}]]}]}
 ];
+// areas are numbered by their order: every level opens a new area, and a boss shares its level's area
+{let a=0;for(const l of LEVELS){if(l.stall||l.area===0)continue;if(!l.boss)a++;l.area=a;}}
+const AREA_COUNT=LEVELS.filter(l=>!l.boss&&!l.hidden&&!l.stall&&l.area).length;
 // each part's place: [layout (unused now), art]. The art is drawn as the whole part's backdrop (setp.js drawSetBack);
 // the layouts were the old stuck-on set pieces, now switched off. Parts that already had theirs (The Machine, The Abyss,
 // Deepwood) are not listed. Non-boss parts get it second; boss parts get it just before the core.
@@ -806,7 +829,7 @@ const PIECES={
  'tide:Surge':['hop','surge'],'tide:Swell':['hop','swell'],'tide:Breaker':['hop','breaker'],
  'water:The Shallows':['wflat','shallows'],'water:The Deep':['swim','deep'],'water:Undertow':['wflat','undertowp'],
  'undertow:Riptide':['wflat','riptide'],'undertow:Drag':['wflat','drag'],'undertow:The Drain':['wflat','drain'],
- 'fire:Embers':['lava','embers'],'fire:The Forge':['hop','forge'],"fire:Kiln's Gate":['tunnel','kiln'],
+ 'fire:Embers':['lava','embers'],'fire:The Forge':['hop','forge'],"fire:The Crucible":['tunnel','kiln'],
  'magma:Kindling':['hop','kindling'],'magma:Blaze':['lava','blaze'],'magma:Inferno':['lava','inferno'],
  'town:Market Lane':['hop','market'],'town:Rooftops':['pits','roofs'],'town:Old Quarter':['hop','oldq'],
  'blackout:Dusk':['hop','dusk'],'blackout:Curfew':['hop','curfew'],'blackout:Lights Out':['dark','lightsout'],
@@ -836,6 +859,8 @@ const SAY={
  23:"Even the meadow had ceilings. Grass grew on them, upside down, as if nobody had told it.",24:"The meadow went on longer than the cube expected. It didn't mind.",
  30:"Here the water simply hung in the air, as if it had forgotten which way was down.",31:"__SWIM__",32:"The current pulled toward the teeth. Unless the cube changed which way 'toward' meant.",
  33:"Even the water had rules down here. The light lines ignored them all.",
+ 200:"The furnace breathed. When it breathed in, the lava went down, and the crust could be walked on.",201:"Bellows. Something enormous was fanning the fire.",202:"The hammers kept time. Whatever they were making, it was still glowing.",203:"Somewhere ahead, a crucible tipped over.",204:"A chimney. And at the top of it, the sky.",
+ 210:"Below the Leviathan, the water got very still. Then the lights came on.",211:"The columns had fallen long ago. Some fell from above, some from below. The city no longer cared which way was up.",212:"The fountains still worked. Nobody had told them the city was gone.",213:"The aqueducts still carried water. Very fast.",214:"Jellyfish had moved into the statues. They were not good tenants.",215:"The city groaned. Stone was giving way somewhere behind.",216:"The temple doors were open. Someone was home.",217:"He was a cube, like you. Blue, with a crown. The trident was much too big for him. He did not seem to know that.",
  40:"Then it got hot.",41:"The vents breathed. In. Out. In.",42:"The floor was cooling, but not fast enough to stand on for long.",
  70:"Conveyors don't care which way you're going.",71:"Past the meadow the trees got older, and taller, and quieter.",72:"The forest had no floor worth mentioning. Only branches, and things that hung from them.",73:"Under the roots it was dark and warm. The cube walked on the ceiling, out of habit now.",74:"The forest started to rot behind it, all at once, as if it had been waiting.",
  75:"Then sand. The cube had never seen so much floor in one place.",76:"The crabs were not unfriendly. They simply did not stop.",77:"The sea breathed in and out. When it breathed out, everything went with it.",78:"The pier had been built by someone in a hurry.",79:"The tide turned around. It was coming for the cube now.",
@@ -880,7 +905,7 @@ function buildLevel(li){
     crumble(x,y,w,hot,label,fast,rope){const c={x:x*T,y:y*T,w:w*T,h:20,crumble:true,hot:!!hot,st:0,t:0,dx:0,dy:0,label,fast:!!fast,rope:!!rope};Lv.crumbles.push(c);cur.crumbles.push(c);},
     haz(o){const s=Object.assign({k:'saw',r:18,on:true},o);s.x*=T;if(s.k==='swing'){s.len*=T;s.r=s.r||24;}if(s.k==='bat'){s.ax*=T;s.bx*=T;s.y0*=T;s.r=13;}if(s.k==='drip')s.r=9;if(s.k==='jelly')s.r=16;if(s.k==='fire')s.r=13;if(s.k==='piston'){s.w*=T;s.bot=120;s.st=0;}if(s.k==='crab'||s.k==='tram'){s.ax*=T;s.bx*=T;s.dir=1;}if(s.k==='spider')s.r=15;if(s.k==='log'){s.ax*=T;s.bx*=T;s.r=s.big?24:16;}if(s.k==='tree'){s.st=0;s.y=2*T;s.vy=0;s.t=0;}if(s.k==='icicle'){s.st=0;s.t=0;s.y=2*T+6;s.vy=0;}if(s.k==='bar'){s.ang=s.ph;s.r=12;}s.y=s.ay;Lv.haz.push(s);cur.haz.push(s);},
     tide(x0,x1,o){const w={x:x0*T,y:16*T,w:(x1-x0+1)*T,h:0,tide:1};Lv.water.push(w);const z=Object.assign({w,lo:14*T,hi:9.2*T,per:8,ph:0,lvl:14*T,st:0,tt:0},o||{});Lv.tides.push(z);cur.tides.push(z);},
-    stalk(x0,x1,sp){Lv.stalks.push({x0:x0*T,x1:x1*T,sp,on:false,x:0});},
+    stalk(x0,x1,sp,o){Lv.stalks.push(Object.assign({x0:x0*T,x1:x1*T,sp,on:false,x:0},o||{}));},
     surge(x0,x1,o){const z=Object.assign({x0:x0*T,x1:x1*T,lo:13*T+4,hi:8*T,per:6,up:1.8,ph:0,lvl:13*T+4,st:0,tt:0,still:0},o||{});if(z.still)z.lvl=z.hi;Lv.surges.push(z);cur.surges.push(z);},
     wind(x0,x1,o){const z=Object.assign({x0:x0*T,x1:x1*T,base:0,gust:0,per:3,on:1.2,ph:0,shelter:0,st:0,tt:0,now:0},o||{});Lv.winds.push(z);cur.winds.push(z);},
     setp(k,x,w,l){Lv.setp.push({k,x:x*T,w:w*T,l});},
@@ -920,7 +945,7 @@ function buildLevel(li){
       SEG[t].b(B,x,p,f);
       if(p.say!==undefined)Lv.narr.push([x+1,p.say]);
       if(p.tail)B.wind(x,x+w,{base:p.tail});
-      if(p.stalk)B.stalk(x,x+w,p.stalk);// something follows you through this segment// a steady tailwind over this segment
+      if(p.stalk)B.stalk(x,x+w,p.stalk);if(p.pour)B.stalk(x,x+w,p.pour,{art:'pour'});if(p.collapse)B.stalk(x,x+w,p.collapse,{art:'collapse'});// something follows you through this segment// a steady tailwind over this segment
       if(p.lesson)Lv.lessons.push({k:p.lesson,x0:x*T,x1:(x+w)*T});
       x+=w;});});
   for(let i=x;i<W;i++)zone[i]=zone[x-1]||def.theme;
@@ -1149,7 +1174,8 @@ const BATK={
  cold:{atk:['slam','wave','barrage'],nm:{slam:'BOULDER',wave:'AVALANCHE',barrage:'GROUND POUND'}},
  rust:{atk:['slam','barrage','wave'],nm:{slam:'RUST RAIN',barrage:'SEIZED PISTONS',wave:'LOOSE COG'}},
  condor:{atk:['slam','pincer','charge'],nm:{slam:'ROCK DROP',pincer:'TALON DIVE',charge:'CLIFF SWOOP'}},
- centi:{atk:['barrage','wave','jaw'],nm:{barrage:'CRYSTAL SPIKES',wave:'BURROW',jaw:'MANDIBLES'}}};
+ centi:{atk:['barrage','wave','jaw'],nm:{barrage:'CRYSTAL SPIKES',wave:'BURROW',jaw:'MANDIBLES'}},
+ poseidon:{atk:['trident','bolt','wave'],nm:{wave:'TIDAL WAVE'}}};
 const WATK=['jaw','sweep'];
 function kbox(k){if(k.half)return [k.x-(k.vx?30:45),k.half<0?2*T:7.5*T,k.vx?60:90,5.5*T];if(k.vx)return [k.x-24,k.g>0?13*T-52:2*T,48,52];return [k.x-30,k.g>0?13*T-130:2*T,60,130];}
 function bossAttack(L,z){const B=BATK[L.pursuer]||BATK.cold,d=(P.x-wall.x)/T;
@@ -1159,7 +1185,7 @@ function bossAttack(L,z){const B=BATK[L.pursuer]||BATK.cold,d=(P.x-wall.x)/T;
   const a=set[Math.floor(Math.random()*set.length)];wall.lastA=a;L.atkLog=L.atkLog||{};L.atkLog[a]=(L.atkLog[a]||0)+1;wall.atkName=B.nm[a];wall.atkT=1.6;wall.roar=.6;
   const zx=z[1]-T,d0=P.x+15+Math.max(2.5*T,Math.min(7*T,Math.abs(P.vx)*.95))+(Math.random()-.5)*T;
   const add=(o)=>{if(o.x<zx||o.vx)L.strikes.push(Object.assign({st:1,a,t0:o.t},o));};wall.anim={a,t:0};
-  if(BX[a]||a==='rock'||a==='ice'){bxStart(L,a,z);sfx('roar',{k:L.pursuer});return true;}
+  if(BX[a]||BXALIAS[a]){bxStart(L,a,z);sfx('roar',{k:L.pursuer});return true;}
   if(a==='slam')add({x:Math.min(zx-1,d0),g:P.g,t:.95});
   else if(a==='barrage'){[0,1,2].forEach(i=>add({x:d0+i*2.2*T,g:P.g,t:.95+i*.15}));}
   else if(a==='pincer'&&(z[3]||[]).some(q=>q>d0+T&&q<d0+8*T))add({x:Math.min(zx-1,d0),g:P.g,t:.95});
@@ -1379,7 +1405,7 @@ function so(type,f1,f2,d,v,dl,o){const B=sbus();if(!B)return;o=o||{};const t=AC.
 // noise voice: duration, volume, delay, filter type, freq from->to, q
 function sn(d,v,dl,ft,f1,f2,q,a){const B=sbus();if(!B)return;const t=AC.currentTime+(dl||0);const s=AC.createBufferSource();s.buffer=NOISE;const fl=AC.createBiquadFilter();fl.type=ft||'bandpass';fl.frequency.setValueAtTime(f1,t);fl.frequency.exponentialRampToValueAtTime(Math.max(20,f2||f1),t+d);fl.Q.value=q||1;
   const g=AC.createGain();g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(v,t+(a||.005));g.gain.exponentialRampToValueAtTime(0.0001,t+d);s.connect(fl);fl.connect(g);g.connect(B);s.start(t,Math.random());s.stop(t+d+.05);}
-const ROARK={crusher:[70,'square',900],bramble:[160,'sawtooth',1800],rot:[110,'sawtooth',700],tide:[220,'square',2400],undertow:[55,'sine',500],magma:[90,'sawtooth',1200],blackout:[300,'triangle',3000],cold:[85,'sawtooth',900],rust:[58,'square',600],condor:[260,'sawtooth',2600],centi:[180,'triangle',2200]};
+const ROARK={poseidon:[130,'triangle',1600],crusher:[70,'square',900],bramble:[160,'sawtooth',1800],rot:[110,'sawtooth',700],tide:[220,'square',2400],undertow:[55,'sine',500],magma:[90,'sawtooth',1200],blackout:[300,'triangle',3000],cold:[85,'sawtooth',900],rust:[58,'square',600],condor:[260,'sawtooth',2600],centi:[180,'triangle',2200]};
 function sfx(n,o){try{sfx_(n,o);}catch(e){}}
 function sfx_(n,o){if(!SND.on)return;o=o||{};if(!AC||AC.state!=='running'){if(!REND)return;sfxClip(n,o);return;}const now=AC.currentTime;const gap={step:.06,mote:.03,chatter:.05,tick:.03};if(gap[n]&&SFXLAST[n]&&now-SFXLAST[n]<gap[n])return;SFXLAST[n]=now;
   switch(n){
@@ -1434,7 +1460,7 @@ function sfx_(n,o){if(!SND.on)return;o=o||{};if(!AC||AC.state!=='running'){if(!R
 // Used when the phone won't run live Web Audio (some in-app browsers). Still 100% generated in code.
 const CLIPS={};let REND=false;
 const CLIPLIST=[['jump'],['flip',{up:1}],['flip',{up:0}],['airflip'],['land',{v:600}],['step'],['swim'],['splash'],['boing'],['mote'],['checkpoint'],['die'],['respawn'],['shell'],['crumble'],['zap'],['jet'],['flame'],['wave'],['gust'],['creak'],['thud'],['icicle'],['throw'],['lightsout'],['shatter'],['defeat'],['chest'],['unlock'],['coin'],['tap'],['tick'],['narr'],['narrgood'],['narrbad'],['chatter',{hi:1}],['chatter',{lo:1}],['chatter'],['steal'],['bonk'],['loot'],['return'],['whoosh'],['win'],['secret']];
-['crusher','bramble','rot','tide','undertow','magma','blackout','cold','rust','condor','centi'].forEach(k=>{CLIPLIST.push(['roar',{k}]);CLIPLIST.push(['roar',{k,big:1}]);CLIPLIST.push(['impact',{k}]);});
+['crusher','bramble','rot','tide','undertow','poseidon','magma','blackout','cold','rust','condor','centi'].forEach(k=>{CLIPLIST.push(['roar',{k}]);CLIPLIST.push(['roar',{k,big:1}]);CLIPLIST.push(['impact',{k}]);});
 const clipKey=(n,o)=>n+'|'+((o&&o.k)||'')+(o&&o.big?'b':'')+(o&&o.up?'u':'')+(o&&o.hi?'h':o&&o.lo?'l':'');
 function wavURL(buf){const d=buf.getChannelData(0),n=d.length,b=new ArrayBuffer(44+n*2),v=new DataView(b),w=(o,s)=>{for(let i=0;i<s.length;i++)v.setUint8(o+i,s.charCodeAt(i));};
   w(0,'RIFF');v.setUint32(4,36+n*2,true);w(8,'WAVE');w(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,buf.sampleRate,true);v.setUint32(28,buf.sampleRate*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,'data');v.setUint32(40,n*2,true);
@@ -1519,7 +1545,8 @@ const PAL=[
   ['#3a2a14','#21180c','#0e0a05','#140e07','rgba(255,215,120,.55)','#ffe2a0',[255,225,160]],
   ['#2a3326','#182015','#0a0e08','#10150c','rgba(196,176,110,.35)','#d8c8a0',[215,230,180]],
   ['#d08a58','#8a5236','#4a2a1a','#3a2216','rgba(255,206,150,.5)','#f4e0c8',[255,222,184]],
-  ['#161a2e','#0d1022','#05070f','#0b0d16','rgba(160,130,255,.4)','#dcd0ff',[190,170,255]]];
+  ['#161a2e','#0d1022','#05070f','#0b0d16','rgba(160,130,255,.4)','#dcd0ff',[190,170,255]],
+  ['#1a4a58','#0e2c3a','#061822','#1e3a44','rgba(120,235,220,.32)','#e8f4ee',[180,240,228]]];// 12 Atlantis
 const NT=PAL.length;
 const hex=h=>[parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)];
 function themeW(xw){const w=new Array(NT).fill(0);if(!G_){w[0]=1;return w;}const tx=Math.max(0,Math.min(G_.W-1,Math.floor(xw/T)));
@@ -1631,7 +1658,9 @@ function draw(rdt){const L=G_;
     if(v.st===1)drawFlame(v.x,base,18+Math.random()*6,v.dir,t,.6,14);if(v.st===2)drawFlame(v.x,base,v.len,v.dir,t,.95,r[2]+8);}
   for(const g of L.glines){if(!vis(g.x,2))continue;const al=.35+Math.sin(t*5+g.x)*.1+g.flash;cx.save();cx.shadowColor='#7fe7ff';cx.shadowBlur=12+g.flash*30;cx.strokeStyle=`rgba(127,231,255,${Math.min(1,al)})`;cx.lineWidth=2+g.flash*4;
     cx.setLineDash([10,8]);cx.lineDashOffset=-t*40;cx.beginPath();cx.moveTo(g.x,2*T);cx.lineTo(g.x,13*T);cx.stroke();cx.restore();}
-  for(const s of L.haz){if(s.k==='piston'){if(!vis(s.x,s.w))continue;if(s.scrap){const F=13*T;for(let i=0;i<3;i++){cx.fillStyle=['#6a707a','#5a606a','#7a8088'][i];cx.fillRect(s.x-4+i*2,F-6-i*5,s.w+8-i*4,5);}cx.fillStyle='#4a4f58';cx.fillRect(s.x+4,F-20,8,5);cx.fillStyle='#2a2a30';cx.fillRect(s.x+6,F-19,2,2);cx.fillRect(s.x+10,F-19,2,2);
+  for(const s of L.haz){if(s.k==='piston'){if(!vis(s.x,s.w))continue;if(s.hammer){const F=13*T,hot=s.st===2?1:Math.max(0,1-(s.tt-1.95));cx.fillStyle='#2a1a10';cx.fillRect(s.x-6,F-6,s.w+12,6);cx.fillStyle=`rgba(255,${120+80*hot|0},40,${.6+.4*hot})`;cx.fillRect(s.x-2,F-10,s.w+4,5);// the bar being forged
+      cx.fillStyle='#5a3a22';cx.fillRect(s.x+s.w/2-5,2*T,10,s.bot-2*T-40);cx.fillStyle='#2a2c30';cx.fillRect(s.x-6,s.bot-44,s.w+12,44);cx.fillStyle='#3a3c42';cx.fillRect(s.x-6,s.bot-44,s.w+12,8);
+      cx.fillStyle=s.warn||s.st===1?'#ff6a4a':'#5a4a3a';cx.fillRect(s.x-6,s.bot-6,s.w+12,6);if(s.st===2&&s.tt<1.6){glowAt(s.x+s.w/2,F-8,80,'255,170,60',.6);for(let i=0;i<10;i++){const a2=i/10*Math.PI,rr=(s.tt-1.45)*300;cx.fillStyle='rgba(255,210,100,.9)';cx.fillRect(s.x+s.w/2+Math.cos(a2)*rr,F-8-Math.sin(a2)*rr*.6,3,2);}}continue;}if(s.scrap){const F=13*T;for(let i=0;i<3;i++){cx.fillStyle=['#6a707a','#5a606a','#7a8088'][i];cx.fillRect(s.x-4+i*2,F-6-i*5,s.w+8-i*4,5);}cx.fillStyle='#4a4f58';cx.fillRect(s.x+4,F-20,8,5);cx.fillStyle='#2a2a30';cx.fillRect(s.x+6,F-19,2,2);cx.fillRect(s.x+10,F-19,2,2);
       if(s.st===2&&s.tt<1.6){for(let i=0;i<8;i++){const a=i/8*Math.PI,r=(s.tt-1.45)*260;cx.fillStyle='rgba(255,200,90,.85)';cx.fillRect(s.x+s.w/2+Math.cos(a)*r*(i%2?1:-1),F-8-Math.sin(a)*r*.5,3,2);}}}const z=PAL[L.zone[Math.floor(s.x/T)]];cx.fillStyle='#2a2f3a';cx.fillRect(s.x+s.w/2-6,2*T,12,s.bot-2*T);cx.fillStyle=z[3];cx.fillRect(s.x,Math.max(2*T,s.bot-60),s.w,Math.min(60,s.bot-2*T));
       cx.strokeStyle='rgba(200,215,240,.35)';cx.lineWidth=1.5;cx.strokeRect(s.x+.75,Math.max(2*T,s.bot-60)+.75,s.w-1.5,Math.min(60,s.bot-2*T)-1.5);
       for(let i=0;i<4;i++){cx.fillStyle=i%2?'#1a1d26':(s.warn||s.st===1?'#ff6a4a':'#ffcf3a');cx.fillRect(s.x+i*s.w/4,s.bot-8,s.w/4,8);}
@@ -1744,6 +1773,7 @@ const PURS={cold:{a:'#000',b:'rgba(10,10,24,.88)',edge:'rgba(230,240,255,.8)',ey
  tide:{a:'#031a1c',b:'rgba(20,110,120,.92)',edge:'rgba(255,250,230,.95)',eye:'#e8fffa',glow:'#5fe0d0',frag:['#1a8a90','#fff2d6'],wave:1},
  blackout:{a:'#000',b:'rgba(0,0,0,.97)',edge:'rgba(255,214,120,.5)',eye:'#ffffff',glow:'#ffd27a',frag:['#000','#ffd27a'],teeth:0,lights:1},
  rust:{a:'#0c100a',b:'rgba(50,60,36,.95)',edge:'#9ab86a',eye:'#b8ff6a',glow:'#9ab86a',frag:['#3a4a2a','#c87a3a'],teeth:1,slit:1},
+ poseidon:{a:'#021820',b:'rgba(14,70,110,.92)',edge:'rgba(232,200,90,.9)',eye:'#e8fbff',glow:'#7fe0d0',frag:['#2a7ad0','#e8c050'],wave:1},
  condor:{a:'#100c08',b:'rgba(80,66,52,.95)',edge:'#d8b48a',eye:'#ffcf3a',glow:'#d8b48a',frag:['#5a4a3a','#d8b48a']},
  centi:{a:'#06041a',b:'rgba(40,30,90,.95)',edge:'#b9a0ff',eye:'#e8deff',glow:'#b9a0ff',frag:['#4a3a8a','#b9a0ff']}};
 function drawTimedCurr(c,t){const on=c.st===2,warn=c.st===1;if(c.kind==='wave'){if(on){const g=cx.createLinearGradient(c.x,0,c.x+c.w,0);g.addColorStop(0,'rgba(60,170,200,.08)');g.addColorStop(1,'rgba(60,170,200,.32)');cx.fillStyle=g;cx.fillRect(c.x,c.y,c.w,c.h);
@@ -1838,7 +1868,7 @@ function drawHead(kind,wx,hy,t,open,tele,k){const g=tele?(.5+.5*Math.sin(t*30)):
 
 function blob(x,y,rx,ry,col,rot){cx.fillStyle=col;cx.beginPath();cx.ellipse(x,y,rx,ry,rot||0,0,6.29);cx.fill();}
 function limb(pts,w,col){cx.strokeStyle=col;cx.lineWidth=w;cx.lineCap='round';cx.lineJoin='round';cx.beginPath();cx.moveTo(pts[0],pts[1]);for(let i=2;i<pts.length;i+=2)cx.lineTo(pts[i],pts[i+1]);cx.stroke();}
-const STRK={crusher:['#ffcf3a','crate'],bramble:['#a8dc8c','thorn'],rot:['#d06cff','spore'],tide:['#ff7a5a','claw'],magma:['#ff8a2a','flame'],blackout:['#ffd27a','hand'],cold:['#cfe8ff','rock'],undertow:['#7fe7ff','thorn'],rust:['#9ab86a','crate'],condor:['#d8b48a','rock'],centi:['#b9a0ff','thorn']};
+const STRK={poseidon:['#e8c050','thorn'],crusher:['#ffcf3a','crate'],bramble:['#a8dc8c','thorn'],rot:['#d06cff','spore'],tide:['#ff7a5a','claw'],magma:['#ff8a2a','flame'],blackout:['#ffd27a','hand'],cold:['#cfe8ff','rock'],undertow:['#7fe7ff','thorn'],rust:['#9ab86a','crate'],condor:['#d8b48a','rock'],centi:['#b9a0ff','thorn']};
 function drawCold(t){const wx=wall.x;const top=-200,bot=H*T+200;
   if(wx<cam-60)return;
   const g=cx.createLinearGradient(wx-500,0,wx,0);g.addColorStop(0,'#000');g.addColorStop(.75,'rgba(4,4,10,.97)');g.addColorStop(1,'rgba(10,10,24,.85)');cx.fillStyle=g;
@@ -1883,6 +1913,7 @@ function getPat(z){if(PATS[z])return PATS[z];const c=document.createElement('can
   else if(z===8){g.strokeStyle='rgba(255,215,120,.14)';g.lineWidth=1;g.strokeRect(.5,.5,79,39);g.strokeRect(.5,40.5,39,39);g.strokeRect(40.5,40.5,39,39);g.strokeStyle='rgba(255,215,120,.2)';g.beginPath();g.moveTo(10,60);g.lineTo(20,52);g.lineTo(30,60);g.stroke();}
   else if(z===9){g.fillStyle='rgba(150,80,30,.22)';for(let i=0;i<14;i++){g.beginPath();g.ellipse(rnd(i)*80,rnd(i+9)*80,3+rnd(i+3)*7,2+rnd(i+5)*4,0,0,6.29);g.fill();}g.fillStyle='rgba(110,150,70,.28)';for(let i=0;i<10;i++){g.beginPath();g.arc(rnd(i+40)*80,rnd(i+60)*20,3+rnd(i)*4,0,6.29);g.fill();}g.strokeStyle='rgba(0,0,0,.3)';g.lineWidth=2;g.strokeRect(1,1,78,78);}
   else if(z===10){for(let k=0;k<5;k++){g.fillStyle=k%2?'rgba(255,200,150,.07)':'rgba(0,0,0,.12)';g.fillRect(0,k*16,80,16);}g.strokeStyle='rgba(60,30,15,.35)';g.beginPath();g.moveTo(10,0);g.lineTo(18,30);g.lineTo(8,50);g.moveTo(60,20);g.lineTo(52,60);g.stroke();}
+  else if(z===12){g.fillStyle='rgba(230,245,240,.10)';g.fillRect(0,0,80,80);g.strokeStyle='rgba(255,255,255,.12)';g.lineWidth=1;for(let k=10;k<80;k+=20){g.beginPath();g.moveTo(k,0);g.lineTo(k,80);g.stroke();}g.strokeStyle='rgba(232,192,80,.35)';g.beginPath();g.moveTo(0,.5);g.lineTo(80,.5);g.moveTo(0,40.5);g.lineTo(80,40.5);g.stroke();}
   else if(z===11){g.fillStyle='rgba(170,140,255,.10)';for(let i=0;i<6;i++){const cx2=rnd(i)*80,cy2=rnd(i+7)*80;g.beginPath();g.moveTo(cx2,cy2-8);g.lineTo(cx2+4,cy2);g.lineTo(cx2,cy2+8);g.lineTo(cx2-4,cy2);g.fill();}g.fillStyle='rgba(0,0,0,.2)';for(let i=0;i<12;i++)g.fillRect(rnd(i+30)*80,rnd(i+50)*80,3,3);}
   return PATS[z]=cx.createPattern(c,'repeat');}
 // --- shading on top of every solid run: texture, depth, lit lips ---
@@ -1906,6 +1937,7 @@ function farShape(z,i,base,s){const x=i*90-s,h=rnd(i*3+z)*1,h2=rnd(i*7+z*11);
   else if(z===9){cx.rect(x,base-50-h*70,60,200);if(h2>.5){cx.moveTo(x+40,base-50-h*70);cx.lineTo(x+70,base-130-h*60);cx.lineTo(x+78,base-126-h*60);cx.lineTo(x+52,base-50-h*70);}}
   else if(z===10){cx.moveTo(x-30,base+20);cx.lineTo(x-10,base-160-h*120);cx.lineTo(x+30,base-150-h*100);cx.lineTo(x+40,base+20);}
   else if(z===11){cx.moveTo(x,base-400);cx.lineTo(x+20,base-260-h*80);cx.lineTo(x+40,base-400);cx.moveTo(x+50,base+20);cx.lineTo(x+64,base-60-h*60);cx.lineTo(x+80,base+20);}
+  else if(z===12){if(h2>.6){cx.moveTo(x-10,base-90-h*60);cx.arc(x+35,base-90-h*60,45,Math.PI,0);cx.rect(x-10,base-90-h*60,90,200);}else{for(let k=0;k<3;k++)cx.rect(x+6+k*24,base-70-h*70,12,200);cx.rect(x,base-78-h*70,80,10);}}
   else if(z===8){cx.rect(x+10,base-120-h*120,30,300);cx.moveTo(x+6,base-120-h*120);cx.lineTo(x+25,base-170-h*130);cx.lineTo(x+44,base-120-h*120);}}
 // rewrite of drawFar so the tile index scrolls correctly
 function drawFar2(tw){bgXf(.7);const base=OY+13*T*SC;
@@ -1947,7 +1979,7 @@ function stageFX(L,t){if(!L.fx)return;const a=SC*DPR;
     if(wall&&!wall.gone){hole(wall.x-60,wall.hy||7*T,200);hole(wall.x-260,wall.hy||7*T,200);}
     cx.setTransform(1,0,0,1,0,0);cx.drawImage(MASK,0,0);cx.setTransform(a,0,0,a,-cam*a,(OY/SC-camY)*a);}}
 // --- creature presence: aura, ground shadow, breathing, charge glow (drawn under the v0.8 creature) ---
-const AURA={crusher:'255,59,59',bramble:'255,224,102',rot:'208,108,255',tide:'95,224,208',undertow:'127,231,255',magma:'255,138,42',blackout:'255,210,122',cold:'207,232,255',rust:'154,184,106',condor:'216,180,138',centi:'185,160,255'};
+const AURA={poseidon:'127,224,208',crusher:'255,59,59',bramble:'255,224,102',rot:'208,108,255',tide:'95,224,208',undertow:'127,231,255',magma:'255,138,42',blackout:'255,210,122',cold:'207,232,255',rust:'154,184,106',condor:'216,180,138',centi:'185,160,255'};
 function creatureUnder(t,kind){if(wall.gone)return;const X=wall.x+18,hy=wall.hy||7*T,c=AURA[kind]||AURA.cold;const pulse=.5+.5*Math.sin(t*2.4),roar=wall.roar>0||wall.tele;
   const g=cx.createRadialGradient(X-180,hy,20,X-180,hy,420);g.addColorStop(0,`rgba(${c},${.16+.08*pulse+(roar?.12:0)})`);g.addColorStop(1,`rgba(${c},0)`);cx.fillStyle=g;cx.fillRect(X-600,hy-420,840,840);
   if(kind!=='undertow'&&kind!=='blackout'&&kind!=='bramble'&&kind!=='condor'){cx.fillStyle='rgba(0,0,0,.45)';cx.beginPath();cx.ellipse(X-190,13*T+2,240,14,0,0,6.29);cx.fill();}}
@@ -1976,7 +2008,7 @@ function deathXf(kind,X,G,hy){const D=G_.dying;if(!D)return 1;const u=Math.min(1
   else {piv(X-160,G,()=>{cx.rotate(-1.25*Math.min(1,k*1.2));});cx.translate(-k*40,k*110);}
   cx.globalAlpha=Math.max(0,al);return al;}
 const DFRAG={crusher:['#3a414f','#ffcf3a','#8a93a6','#ff3b3b'],bramble:['#2c5a26','#a8dc8c','#c0303e','#6b4a2b'],rot:['#a8e070','#d06cff','#7a2a8a','#d8c8b0'],tide:['#e0553a','#f08a6a','#fff2d6','#c0392b'],
-  undertow:['#0d3a66','#7fe7ff','#bff4ff','#1b5a8a'],magma:['#ff8a2a','#ffd36a','#6a6260','#3a120a'],blackout:['#ffd27a','#fff2c0','#ffe9a8','#ffb04a'],cold:['#eef4fa','#cfe8ff','#ffffff','#6f8fb0'],rust:['#5a6a3a','#9ab86a','#c87a3a','#3a2a1a'],condor:['#8a7a6a','#d8b48a','#5a4a3a','#f0e0c8'],centi:['#b9a0ff','#e8deff','#4a3a8a','#8f74e6']};
+  undertow:['#0d3a66','#7fe7ff','#bff4ff','#1b5a8a'],poseidon:['#2a7ad0','#e8c050','#e8fbff','#1a4a9a'],magma:['#ff8a2a','#ffd36a','#6a6260','#3a120a'],blackout:['#ffd27a','#fff2c0','#ffe9a8','#ffb04a'],cold:['#eef4fa','#cfe8ff','#ffffff','#6f8fb0'],rust:['#5a6a3a','#9ab86a','#c87a3a','#3a2a1a'],condor:['#8a7a6a','#d8b48a','#5a4a3a','#f0e0c8'],centi:['#b9a0ff','#e8deff','#4a3a8a','#8f74e6']};
 function deathFX(t,kind){const D=G_.dying;if(!D)return;const u=Math.min(1,D.t/DEATH_DUR),X=wall.x+18,hy=wall.hy||7*T,fr=DFRAG[kind]||DFRAG.cold;
   if(u<1){const n=u<.42?2:6;for(let i=0;i<n;i++){const up=kind==='blackout'||kind==='rot'||kind==='magma';parts.push({x:X-380+Math.random()*420,y:hy-160+Math.random()*320,vx:(Math.random()-.5)*(u<.42?120:420),vy:up?-80-Math.random()*220:(Math.random()-.6)*360,l:1.2,m:1.2,s:3+Math.random()*(kind==='crusher'?10:7),c:fr[(Math.random()*fr.length)|0],g:up?-.05:.6});}}
   if(u>.42&&!D.boom){D.boom=1;shake=Math.max(shake,.7);for(let i=0;i<90;i++){const a=Math.random()*6.28,v=150+Math.random()*650;parts.push({x:X-200,y:hy,vx:Math.cos(a)*v,vy:Math.sin(a)*v,l:1.4,m:1.4,s:4+Math.random()*8,c:fr[i%fr.length],g:.25});}}
@@ -1989,7 +2021,7 @@ const VIS={crusher:{slam:'crate',barrage:'piston',wave:'gear'},bramble:{slam:'th
   tide:{slam:'claw',pincer:'claw',wave:'surf',jaw:'snap'},undertow:{jaw:'jaws',sweep:'tail'},magma:{barrage:'geyser',wave:'firetail',pincer:'ember'},
   blackout:{slam:'hand',pincer:'wing',dark:'hand'},cold:{slam:'rock',wave:'snowball',barrage:'icicle'},
   rust:{slam:'crate',barrage:'piston',wave:'gear'},condor:{slam:'rock',pincer:'wing'},centi:{barrage:'icicle',wave:'root',jaw:'snap'}};
-const SCOL={crusher:'#ffcf3a',bramble:'#a8dc8c',rot:'#d06cff',tide:'#ff7a5a',undertow:'#7fe7ff',magma:'#ff8a2a',blackout:'#ffd27a',cold:'#cfe8ff',rust:'#9ab86a',condor:'#d8b48a',centi:'#b9a0ff'};
+const SCOL={poseidon:'#7fe0d0',crusher:'#ffcf3a',bramble:'#a8dc8c',rot:'#d06cff',tide:'#ff7a5a',undertow:'#7fe7ff',magma:'#ff8a2a',blackout:'#ffd27a',cold:'#cfe8ff',rust:'#9ab86a',condor:'#d8b48a',centi:'#b9a0ff'};
 function drawStrikes(L,t){
   for(const k of L.strikes){if(k.st>2)continue;const kind=k.kind||L.pursuer||'cold',col=SCOL[kind]||'#cfe8ff',vs=VIS[kind]||VIS.cold;const v=vs[k.a]||'rock';
     if(k.half){drawHalf(k,v,col,t);continue;}
@@ -2523,6 +2555,20 @@ CREA.centi=(X,G,hy,t,ph,open,tele,A)=>{const N=13,pts=[];const rear=A.a==='jaw'?
   wall.mouth=[hx+70,hyy];
   if(A.a==='barrage'&&A.w>0&&A.r===0)glowAt(hx-100,G-60,160,'185,160,255',.5*A.w);
   if(Math.random()<.3)parts.push({x:pts[N-1][0]+Math.random()*500,y:G-4,vx:(Math.random()-.5)*80,vy:-60-Math.random()*90,l:.7,m:.7,s:2,c:Math.random()<.5?'#b9a0ff':'#6a5a8a',g:1});};
+
+CREA.poseidon=(X,G,hy,t,ph,open,tele,A)=>{const S=110,bob=Math.sin(t*1.6)*10,x=X-S-40,y=Math.max(4*T,Math.min(9*T,hy))-S/2+bob;
+  const thr=A.a==='trident'?A.r*60-A.w*30:0,raise=A.a==='bolt'?A.w*1:0,sweep=A.a==='wave'?A.w:0;
+  // the trident: three times his height, held at a slant (not drawn while it's out being thrust at you)
+  const out=G_&&G_.bx&&G_.bx.some(b=>b.trident&&b.t>.95&&b.t<1.9);if(!out){cx.save();cx.translate(x+S*.85+thr,y+S*.55);cx.rotate(-.55-raise*.9+sweep*.6);cx.fillStyle='#8a6a20';cx.fillRect(-150,-6,420,12);cx.fillStyle=LG(0,-60,0,60,'#fff0b0','#e8c050','#a07a1a');
+  cx.beginPath();cx.moveTo(250,-58);cx.lineTo(310,-58);cx.lineTo(336,-50);cx.lineTo(310,-42);cx.lineTo(262,-42);cx.lineTo(262,42);cx.lineTo(310,42);cx.lineTo(336,50);cx.lineTo(310,58);cx.lineTo(250,58);cx.closePath();cx.fill();
+  cx.beginPath();cx.moveTo(250,-8);cx.lineTo(340,-8);cx.lineTo(376,0);cx.lineTo(340,8);cx.lineTo(250,8);cx.fill();if(raise>0||tele)glowAt(360,0,120,'200,250,255',.5*(raise||.6));cx.restore();}
+  // the cube: blue, a little glassy, with a gold crown and a beard of foam
+  glowAt(x+S/2,y+S/2,S*1.4,'120,220,255',.22);cx.fillStyle=LG(x,y,x,y+S,'#5fc8ff','#2a7ad0','#1a4a9a');cx.fillRect(x,y,S,S);cx.fillStyle='rgba(255,255,255,.18)';cx.fillRect(x+8,y+8,S*.35,10);
+  cx.fillStyle='#e8c050';cx.beginPath();cx.moveTo(x+10,y);for(let k=0;k<5;k++){cx.lineTo(x+10+k*22+11,y-26-(k===2?10:0));cx.lineTo(x+10+k*22+22,y);}cx.closePath();cx.fill();cx.fillStyle='#7fe0d0';cx.beginPath();cx.arc(x+S/2,y-14,5,0,6.29);cx.fill();
+  cx.fillStyle='rgba(240,250,255,.92)';for(let k=0;k<7;k++){cx.beginPath();cx.arc(x+14+k*14,y+S-6+Math.sin(t*3+k)*2,11,0,6.29);cx.fill();}
+  const brow=A.a?6:0;slitEye(x+S*.32,y+S*.42,11,'#e8fbff','160,240,255',t,0);slitEye(x+S*.68,y+S*.42,11,'#e8fbff','160,240,255',t,0);
+  cx.strokeStyle='#0a2a5a';cx.lineWidth=5;cx.beginPath();cx.moveTo(x+S*.18,y+S*.24+brow);cx.lineTo(x+S*.44,y+S*.3);cx.moveTo(x+S*.82,y+S*.24+brow);cx.lineTo(x+S*.56,y+S*.3);cx.stroke();
+  wall.mouth=[x+S*.85+thr+200,y+S*.2];};
 // ================= SIGNATURE BOSS ATTACKS v0.22 =================
 // Each boss gets moves that play differently, not just new art on the shared slam/barrage/wave set:
 // gravity yanks, presses, scrap rain, oil, snares, lobbed thorns, gusts, spore clouds, bubbles, whirlpools,
@@ -2556,7 +2602,7 @@ const BX={
     if(A.g>0?p.y>=sy-p.r:p.y<=sy+p.r){p.hit=1;for(let i=0;i<8;i++)parts.push({x:p.x,y:sy-A.g*6,vx:(Math.random()-.5)*240,vy:-A.g*(80+Math.random()*160),l:.6,m:.6,s:3,c:{rock:'#8a7a6a',ice:'#eef8ff',stal:'#6a6088',branch:'#5a3a22',tile:'#a8483a'}[A.art]||'#9a6a3a',g:A.g});sfx('impact',{k:'rust'});}
     else if(Math.abs(p.y-sy)<3.4*T&&bxHit(p.x-p.r,p.y-p.r,p.r*2,p.r*2))die('haz');}return A.p.some(p=>!p.hit)||A.t<1;},
   draw(A,t){const sy=bxSurfY(A.g);for(const p of A.p){const s=A.t-p.t0;if(p.hit)continue;const near=Math.max(0,Math.min(1,(s+.7)/.7));cx.fillStyle=`rgba(0,0,0,${.15+.35*near})`;cx.beginPath();cx.ellipse(p.x,sy-A.g*2,p.r*(.6+.6*near),4,0,0,6.29);cx.fill();
-    if(s<0)continue;cx.save();cx.globalAlpha=Math.abs(p.y-sy)<3.4*T?1:.35;cx.translate(p.x,p.y);cx.rotate(A.art==='ice'||A.art==='stal'?(A.g>0?0:Math.PI):p.rot+s*6);if(A.art==='rock')rock(0,0,p.r);else if(A.art==='ice'||A.art==='stal'){cx.fillStyle=A.art==='ice'?'#dff2ff':'#4a4460';cx.beginPath();cx.moveTo(-p.r*.6,-p.r*1.4);cx.lineTo(p.r*.6,-p.r*1.4);cx.lineTo(0,p.r*1.2);cx.fill();cx.fillStyle=A.art==='ice'?'rgba(255,255,255,.8)':'#8a80a8';cx.fillRect(-2,-p.r*1.3,3,p.r*1.6);}else if(A.art==='branch'){cx.fillStyle='#5a3a22';cx.fillRect(-p.r,-4,p.r*2,8);cx.fillStyle='#3f7a2e';cx.beginPath();cx.arc(p.r*.6,-6,8,0,6.29);cx.arc(-p.r*.4,6,7,0,6.29);cx.fill();}else if(A.art==='tile'){cx.fillStyle='#a8483a';cx.fillRect(-p.r,-p.r*.4,p.r*2,p.r*.8);cx.fillStyle='#6a2a22';cx.fillRect(-p.r,p.r*.2,p.r*2,3);}else{cx.fillStyle='#8a5a2a';cx.fillRect(-p.r,-p.r*.5,p.r*2,p.r);cx.fillStyle='#c87a3a';cx.fillRect(-p.r*.6,-p.r*.9,p.r*.5,p.r*1.8);cx.fillStyle='#3a2a1a';cx.beginPath();cx.arc(p.r*.4,0,p.r*.25,0,6.29);cx.fill();}cx.restore();}}},
+    if(s<0)continue;cx.save();cx.globalAlpha=Math.abs(p.y-sy)<3.4*T?1:.35;cx.translate(p.x,p.y);cx.rotate(A.art==='ice'||A.art==='stal'?(A.g>0?0:Math.PI):p.rot+s*6);if(A.art==='rock')rock(0,0,p.r);else if(A.art==='ice'||A.art==='stal'){cx.fillStyle=A.art==='ice'?'#dff2ff':'#4a4460';cx.beginPath();cx.moveTo(-p.r*.6,-p.r*1.4);cx.lineTo(p.r*.6,-p.r*1.4);cx.lineTo(0,p.r*1.2);cx.fill();cx.fillStyle=A.art==='ice'?'rgba(255,255,255,.8)':'#8a80a8';cx.fillRect(-2,-p.r*1.3,3,p.r*1.6);}else if(A.art==='branch'){cx.fillStyle='#5a3a22';cx.fillRect(-p.r,-4,p.r*2,8);cx.fillStyle='#3f7a2e';cx.beginPath();cx.arc(p.r*.6,-6,8,0,6.29);cx.arc(-p.r*.4,6,7,0,6.29);cx.fill();}else if(A.art==='bolt'){cx.restore();cx.save();cx.strokeStyle='rgba(230,250,255,.95)';cx.lineWidth=4;cx.shadowColor='#9ff';cx.shadowBlur=LOWQ?0:16;cx.beginPath();let yy=A.g>0?CEIL:FLOOR,xx=p.x;cx.moveTo(xx,yy);const st=(p.y-yy)/6;for(let k=1;k<=6;k++){xx=p.x+(k<6?((k*37+Math.floor(t*20))%22)-11:0);cx.lineTo(xx,yy+st*k);}cx.stroke();cx.shadowBlur=0;glowAt(p.x,p.y,50,'200,250,255',.6);}else if(A.art==='tile'){cx.fillStyle='#a8483a';cx.fillRect(-p.r,-p.r*.4,p.r*2,p.r*.8);cx.fillStyle='#6a2a22';cx.fillRect(-p.r,p.r*.2,p.r*2,3);}else{cx.fillStyle='#8a5a2a';cx.fillRect(-p.r,-p.r*.5,p.r*2,p.r);cx.fillStyle='#c87a3a';cx.fillRect(-p.r*.6,-p.r*.9,p.r*.5,p.r*1.8);cx.fillStyle='#3a2a1a';cx.beginPath();cx.arc(p.r*.4,0,p.r*.25,0,6.29);cx.fill();}cx.restore();}}},
  // RUST CRUSHER · OIL SLICK: the floor ahead turns to slick oil, so you slide and can't stop quickly
  oil:{nm:'OIL SLICK',start(L,A){A.g=P.g;const x0=bxAhead(1),x1=bxAhead(11);A.oil=[x0,x1,A.g];A.x0=x0;A.x1=x1;},
   step(L,A,dt){if(A.t>.6&&!A.on){A.on=1;bxOil(L,A.x0,A.x1,A.g,true);}if(A.t>5&&A.on){A.on=0;bxOil(L,A.x0,A.x1,A.g,false);A.oil=null;}return A.t<5.3;},
@@ -2605,10 +2651,16 @@ const BX={
     else if(s<.55){const g=cx.createLinearGradient(c.x-17,0,c.x+17,0);g.addColorStop(0,'rgba(255,90,20,.2)');g.addColorStop(.5,'#ffe08a');g.addColorStop(1,'rgba(255,90,20,.2)');cx.fillStyle=g;cx.fillRect(c.x-17,CEIL,34,FLOOR-CEIL);glowAt(c.x,7.5*T,90,'255,120,40',.4);}}}},
  // MAGMA SALAMANDER · FIRE BREATH / YETI · ICE BREATH: a beam fills the half you're in; flip to the other half
  breath:{nm:'FIRE BREATH',start(L,A){A.up=P.y+15<7.5*T;A.x0=wall.x;},
-  step(L,A,dt){A.x0=wall.x;if(A.t>.95&&A.t<1.65){const y0=A.up?CEIL:7.5*T;if(bxHit(A.x0,y0,Math.min(22*T,A.zx-A.x0),5.5*T))die(A.ice?'ice breath':'fire breath');}
+  step(L,A,dt){A.x0=wall.x;if(A.t>.95&&A.t<1.65){const y0=A.up?CEIL:7.5*T;if(bxHit(A.x0,y0,Math.min(22*T,A.zx-A.x0),5.5*T))die(A.trident?'trident':A.ice?'ice breath':'fire breath');}
     if(A.ice&&A.t>1.65&&!A.iced){A.iced=1;const g=A.up?-1:1;A.oil=[P.x-4*T,P.x+12*T,g];bxOil(L,A.oil[0],A.oil[1],g,true);}
     if(A.ice&&A.t>5&&A.oil){bxOil(L,A.oil[0],A.oil[1],A.oil[2],false);A.oil=null;}return A.t<(A.ice?5.1:1.9);},
   draw(A,t){const y0=A.up?CEIL:7.5*T,h=5.5*T,x1=Math.min(A.x0+22*T,A.zx),c=A.ice?'200,235,255':'255,140,50';
+   if(A.trident){// the trident, far too big, thrust down the half you're in
+     const yc=y0+h/2;if(A.t<.95){cx.strokeStyle=`rgba(232,200,90,${.3+.5*(Math.floor(t*14)%2)})`;cx.lineWidth=2;cx.setLineDash([12,10]);cx.beginPath();cx.moveTo(A.x0,yc);cx.lineTo(x1,yc);cx.stroke();cx.setLineDash([]);return;}
+     const k=A.t<1.1?(A.t-.95)/.15:A.t<1.65?1:Math.max(0,1-(A.t-1.65)/.25),tip=A.x0+(x1-A.x0)*k;cx.fillStyle='#b8902a';cx.fillRect(A.x0-40,yc-7,tip-A.x0-40+40,14);
+     cx.fillStyle='#f0d070';cx.beginPath();cx.moveTo(tip-80,yc-h*.42);cx.lineTo(tip-20,yc-h*.42);cx.lineTo(tip,yc-h*.36);cx.lineTo(tip-20,yc-h*.3);cx.lineTo(tip-70,yc-h*.3);cx.lineTo(tip-70,yc+h*.3);cx.lineTo(tip-20,yc+h*.3);cx.lineTo(tip,yc+h*.36);cx.lineTo(tip-20,yc+h*.42);cx.lineTo(tip-80,yc+h*.42);cx.closePath();cx.fill();
+     cx.beginPath();cx.moveTo(tip-80,yc-7);cx.lineTo(tip+10,yc-7);cx.lineTo(tip+40,yc);cx.lineTo(tip+10,yc+7);cx.lineTo(tip-80,yc+7);cx.fill();glowAt(tip,yc,140,'240,210,110',.35);
+     cx.fillStyle='rgba(200,240,255,.12)';cx.fillRect(A.x0,y0,tip-A.x0,h);return;}
    if(A.t<.95){cx.strokeStyle=`rgba(${c},${.3+.5*(Math.floor(t*14)%2)})`;cx.lineWidth=2;cx.setLineDash([12,10]);cx.beginPath();cx.moveTo(A.x0,y0+h/2);cx.lineTo(x1,y0+h/2);cx.stroke();cx.setLineDash([]);
      cx.fillStyle=`rgba(${c},.08)`;cx.fillRect(A.x0,y0,x1-A.x0,h);}
    else if(A.t<1.65){const g=cx.createLinearGradient(0,y0,0,y0+h);g.addColorStop(0,`rgba(${c},.25)`);g.addColorStop(.5,A.ice?'rgba(240,250,255,.85)':'rgba(255,230,140,.9)');g.addColorStop(1,`rgba(${c},.25)`);cx.fillStyle=g;cx.fillRect(A.x0,y0,x1-A.x0,h);
@@ -2640,10 +2692,12 @@ const BX={
    if(A.t>=.9){glowAt(A.x,top,40,'185,160,255',.4);glowAt(A.x,bot,40,'185,160,255',.4);cx.strokeStyle='rgba(255,217,112,.6)';cx.setLineDash([6,6]);cx.lineWidth=2;cx.beginPath();cx.moveTo(A.x,top+16);cx.lineTo(A.x,bot-16);cx.stroke();cx.setLineDash([]);}}}};
 // which bosses use which moves (the old shared moves are kept as the third option on some)
 const BXSET={crusher:['magnet','press','slam'],rust:['rain','oil','barrage'],bramble:['snare','lob','pincer'],condor:['gust','rock','pincer'],rot:['cloud','charge','barrage'],
- tide:['bubble','pincer','jaw'],undertow:['whirl','jaw','sweep'],magma:['geyser','breath','wave'],blackout:['moths','dark','slam'],cold:['roll','ice','barrage'],centi:['emerge','cryswall','barrage']};
-const BXNM={rock:'ROCKFALL',ice:'ICE BREATH'};
+ tide:['bubble','pincer','jaw'],undertow:['whirl','jaw','sweep'],poseidon:['trident','bolt','wave'],magma:['geyser','breath','wave'],blackout:['moths','dark','slam'],cold:['roll','ice','barrage'],centi:['emerge','cryswall','barrage']};
+const BXNM={rock:'ROCKFALL',ice:'ICE BREATH',trident:'TRIDENT THRUST',bolt:'LIGHTNING'};
 for(const k in BXSET){const B=BATK[k];if(!B)continue;B.atk=BXSET[k];for(const a of B.atk)if(BX[a]||BXNM[a])B.nm[a]=BXNM[a]||BX[a].nm;}
-function bxStart(L,a,z){const key=a==='rock'?'rain':a==='ice'?'breath':a;const A={k:key,t:0};if(a==='rock')A.art='rock';if(a==='ice')A.ice=1;A.zx=z[1];BX[key].start(L,A,z);L.bx=L.bx||[];L.bx.push(A);return A;}
+// moves that reuse another move's logic with their own look
+const BXALIAS={rock:['rain',{art:'rock'}],ice:['breath',{ice:1}],trident:['breath',{trident:1}],bolt:['rain',{art:'bolt'}]};
+function bxStart(L,a,z){const al=BXALIAS[a],key=al?al[0]:a;const A=Object.assign({k:key,t:0},al?al[1]:{});A.zx=z[1];BX[key].start(L,A,z);L.bx=L.bx||[];L.bx.push(A);return A;}
 function stepBX(L,dt){if(L.flipLock>0)L.flipLock-=dt;if(L.snared>0)L.snared-=dt;if(!L.bx||!L.bx.length){L.windX=0;return;}
   for(const A of L.bx){A.t+=dt;A.live=BX[A.k].step(L,A,dt);if(!A.live&&A.oil){bxOil(L,A.oil[0],A.oil[1],A.oil[2],false);A.oil=null;}}
   L.bx=L.bx.filter(A=>A.live);if(!L.bx.some(A=>A.k==='gust'))L.windX=0;}
@@ -2712,8 +2766,15 @@ const ATMOS={
  'undertow:Drag':{d:.45,dc:'2,12,36',lr:280,p:'stream',n:1,tint:'20,60,140,.12'},
  'undertow:The Drain':{d:.65,dc:'2,10,30',lr:250,p:'bubbles',n:1.2,vg:.5},
  'undertow:The Abyss':{d:.94,dc:'0,3,12',lr:190,p:'specks',n:1.2,vg:.7},
+ 'city:The Drowned Gate':{p:'bubbles',n:.9,tint:'60,200,190,.08'},
+ 'city:The Street of Statues':{p:'bubbles',n:1.1,tint:'40,160,170,.1',vg:.25},
+ 'city:The Temple Steps':{p:'specks',n:1.2,tint:'30,120,140,.12',vg:.35},
+ 'poseidon:The Forum':{p:'bubbles',n:1,tint:'60,200,190,.08'},
+ 'poseidon:The Storm':{p:'stream',n:1.3,tint:'120,200,255,.12',fl:.5},
+ 'poseidon:The Throne':{p:'specks',n:1.2,tint:'232,200,90,.08',vg:.3},
  'fire:Embers':{p:'embers',n:.9,tint:'255,120,40,.06'},
  'fire:The Forge':{p:'sparks',n:1.2,tint:'255,140,40,.12',fl:.6,vg:.3},
+ 'fire:The Crucible':{p:'embers',n:1.4,tint:'255,150,50,.16',vg:.35},
  'magma:Kindling':{p:'embers',n:.8,tint:'255,120,40,.06'},
  'magma:Blaze':{p:'embers',n:1.5,tint:'255,90,30,.12',fl:.6},
  'magma:Inferno':{p:'ash',n:1.4,tint:'255,40,20,.2',fl:1,vg:.55},
@@ -2841,7 +2902,7 @@ function spGear(x,y,r,n,a,col,hole){cx.save();cx.translate(x,y);cx.rotate(a);cx.
   cx.strokeStyle='rgba(0,0,0,.3)';cx.lineWidth=r*.08;for(let i=0;i<4;i++){const a0=i/4*6.283+.4;cx.beginPath();cx.moveTo(Math.cos(a0)*r*.32,Math.sin(a0)*r*.32);cx.lineTo(Math.cos(a0)*r*.7,Math.sin(a0)*r*.7);cx.stroke();}cx.restore();}
 function drawSetp(L,t){
   for(const S of L.setp){if(S.x+S.w<cam-300||S.x>cam+VW+300)continue;const x=S.x,w=S.w,F=13*T;
-    if(S.k==='machine')spMachine(x,w,t);else if(S.k==='abyss')spAbyss(x,w,t);else if(S.k==='camp')spCamp(x,w,t);else if(S.k==='darkwood')spDark(x,w,t);else if(S.k==='wreck')spWreck(S,t);else if(ART[S.k])ART[S.k](S,t);}}
+    if(S.k==='machine')spMachine(x,w,t);else if(S.k==='abyss')spAbyss(x,w,t);else if(S.k==='camp')spCamp(x,w,t);else if(S.k==='darkwood')spDark(x,w,t);else if(S.k==='wreck')spWreck(S,t);else if(S.k==='chimney')spChimney(S,t);else if(ART[S.k])ART[S.k](S,t);}}
 
 // the wrecked ship: you run through its lower deck. Roof and crates are real tiles; this is the hull around them.
 function spWreck(S,t){const x=S.x,w=S.w,F=13*T,top=6*T;
@@ -2864,6 +2925,10 @@ function spWreck(S,t){const x=S.x,w=S.w,F=13*T,top=6*T;
   const hx=x+w-T;cx.fillStyle='rgba(200,230,240,.35)';cx.beginPath();cx.moveTo(hx,top);cx.lineTo(hx+T,top);cx.lineTo(hx+T,F);cx.lineTo(hx+6,F);cx.lineTo(hx+14,F-50);cx.lineTo(hx-4,F-120);cx.fill();
   // gold spilled on the boards by the chest
   for(let i=0;i<14;i++){const gx=x+26*T+((i*37)%110),gy=F-3-((i*13)%5)*3,sp=Math.sin(t*3+i*1.7)>.85;cx.fillStyle=sp?'#fff4b0':'#e8b030';cx.beginPath();cx.ellipse(gx,gy,5,3,0,0,6.29);cx.fill();}}
+function spChimney(S,t){const x=S.x,w=S.w,F=13*T,top=2*T;cx.fillStyle='#2a140c';cx.fillRect(x,top,w,F-top);
+  for(let y=top;y<F;y+=20)for(let bx=x+((y/20)%2?0:20);bx<x+w;bx+=40){cx.fillStyle=(bx+y)%3?'#3a1e12':'#341a10';cx.fillRect(bx,y,38,18);}
+  const g=cx.createLinearGradient(0,top,0,F);g.addColorStop(0,'rgba(200,230,255,.55)');g.addColorStop(1,'rgba(200,230,255,0)');cx.fillStyle=g;cx.fillRect(x+2*T,top,w-4*T,F-top);
+  for(let i=0;i<6;i++){const ph=(t*.4+i/6)%1;cx.fillStyle=`rgba(80,70,70,${.35*(1-ph)})`;cx.beginPath();cx.arc(x+w/2+Math.sin(i*2+ph*4)*30,F-ph*(F-top),20+ph*30,0,6.29);cx.fill();}}
 function drawSetPost(L,t){
   for(const S of L.setp){if(S.x+S.w<cam-300||S.x>cam+VW+300)continue;const x=S.x,w=S.w;
     if(S.k==='darkwood'||S.k==='deepdark'){// pairs of eyes in the dark that blink and follow you
@@ -2933,7 +2998,31 @@ function spDark(x,w,t){const F=13*T,C=2*T;
 // ---- whole-part backdrops: when a part's name is a place, the whole part is drawn as that place.
 // Drawn behind the solids, so tiles, hazards and the player always sit on top of it.
 bkSunny.ownPar=1;
-const BACKS={'ravine:Cliffside':bkCanyon(0),'ravine:Echoing Walls':bkCanyon(1),'ravine:The Narrow Pass':bkCanyon(2),'condor:Cliff Jumps':bkCanyon(0),'condor:Rockfall':bkCanyon(1),'condor:The Gorge':bkCanyon(2),'crusher:The Press':bkPress,'rust:Overgrown Gears':bkArt('vinefactory'),'meadow:The Green Door':bkSunny,'crusher:Grind':bkGrind,'walls:The Engine Room':bkMachine,'forest:Deepwood':bkArt('darkwood'),'undertow:The Abyss':bkArt('deep')};
+// The Crucible: the hall where the metal is poured. Far back, a crucible the size of a house has tipped and is pouring.
+function bkCrucible(a,b,x0,x1,t){const top=2*T,F=13*T;pR('#1c0e08',a,top,b-a,F-top);pR('#0c0604',a,F,b-a,4*T);
+  for(let k=Math.floor(a/460);k*460<b;k++){const cxp=k*460+230;// chains and a tipped crucible in every bay
+    pR('#2a1610',cxp-150,top,8,F-top);pR('#2a1610',cxp+150,top,8,F-top);
+    cx.save();cx.translate(cxp,top+110);cx.rotate(.5);cx.fillStyle='#2e1a12';cx.beginPath();cx.moveTo(-70,-50);cx.lineTo(70,-50);cx.lineTo(50,50);cx.lineTo(-50,50);cx.closePath();cx.fill();cx.fillStyle='#ff9a30';cx.fillRect(-66,-54,132,8);cx.restore();
+    const sx=cxp+62,g=cx.createLinearGradient(0,top+120,0,F);g.addColorStop(0,'rgba(255,190,80,.9)');g.addColorStop(1,'rgba(255,110,30,.6)');cx.fillStyle=g;cx.fillRect(sx+Math.sin(t*6)*1.5,top+130,10,F-top-130);
+    pGlow(sx,F-10,120,'255,130,40',.25);}
+  // glowing channels in the floor of the far wall, where the metal runs off
+  pR('rgba(255,120,30,.35)',a,F-40,b-a,4);}
+// The Abyssal City: sunken Atlantis. Temples, domes and columns in blue water; gold that still catches the light.
+function bkAtlantis(d){return (a,b,x0,x1,t)=>{const top=2*T,F=13*T;const g=cx.createLinearGradient(0,top,0,F);g.addColorStop(0,['#1e5a68','#184a5a','#0e3444'][d]);g.addColorStop(1,'#08202a');cx.fillStyle=g;cx.fillRect(a,top,b-a,F-top);
+  // light shafts from far above
+  for(let k=Math.floor(a/380);k*380<b;k++){const lx=k*380+120+Math.sin(t*.3+k)*20;cx.fillStyle='rgba(200,250,240,.06)';cx.beginPath();cx.moveTo(lx,top);cx.lineTo(lx+50,top);cx.lineTo(lx+140,F);cx.lineTo(lx+40,F);cx.fill();}
+  const W=[560,480,640][d];for(let k=Math.floor((a-300)/W);k*W<b+300;k++){const bx=k*W+100,kind=((k%3)+3)%3;
+    if(d===2||kind===0){// a temple front: steps, columns, a pediment
+      cx.fillStyle='#7a9a98';cx.fillRect(bx,F-40,280,40);cx.fillStyle='#8aaaa8';for(let c=0;c<6;c++)cx.fillRect(bx+14+c*46,F-230,22,190);cx.fillStyle='#9ab8b4';cx.fillRect(bx-6,F-250,292,22);cx.beginPath();cx.moveTo(bx-6,F-250);cx.lineTo(bx+140,F-320);cx.lineTo(bx+286,F-250);cx.fill();
+      cx.fillStyle='rgba(232,192,80,.55)';cx.fillRect(bx-6,F-252,292,4);cx.beginPath();cx.arc(bx+140,F-278,10,0,6.29);cx.fill();}
+    else if(kind===1){// a dome on a drum
+      cx.fillStyle='#6a8a88';cx.fillRect(bx+20,F-150,200,150);cx.fillStyle='#7a9a98';cx.beginPath();cx.arc(bx+120,F-150,100,Math.PI,0);cx.fill();cx.fillStyle='rgba(232,192,80,.5)';cx.fillRect(bx+116,F-270,8,24);
+      for(let w=0;w<4;w++){cx.fillStyle='rgba(120,255,230,'+(.25+.15*Math.sin(t*1.5+w+k))+')';cx.fillRect(bx+40+w*45,F-110,18,34);}}
+    else{// a statue of a cube with a trident, broken off at the knee
+      cx.fillStyle='#8aaaa8';cx.fillRect(bx+60,F-60,80,60);cx.fillRect(bx+70,F-150,60,60);cx.fillStyle='#9ab8b4';cx.save();cx.translate(bx+140,F-130);cx.rotate(-.5);cx.fillRect(-6,-3,170,6);cx.fillRect(150,-20,6,40);cx.fillRect(150,-20,24,6);cx.fillRect(150,14,24,6);cx.fillRect(150,-3,30,6);cx.restore();}}
+  // kelp, drifting
+  for(let k=Math.floor(a/140);k*140<b;k++){const kx=k*140+((k*37)%60);cx.strokeStyle='rgba(40,120,90,.5)';cx.lineWidth=4;cx.beginPath();cx.moveTo(kx,F);for(let y=F;y>F-120-((k*13)%60);y-=20)cx.lineTo(kx+Math.sin(t*1.2+y*.05+k)*8,y);cx.stroke();}};}
+const BACKS={'city:The Drowned Gate':bkAtlantis(0),'city:The Street of Statues':bkAtlantis(1),'city:The Temple Steps':bkAtlantis(2),'poseidon:The Forum':bkAtlantis(0),'poseidon:The Storm':bkAtlantis(1),'poseidon:The Throne':bkAtlantis(2),'fire:The Crucible':bkCrucible,'ravine:Cliffside':bkCanyon(0),'ravine:Echoing Walls':bkCanyon(1),'ravine:The Narrow Pass':bkCanyon(2),'condor:Cliff Jumps':bkCanyon(0),'condor:Rockfall':bkCanyon(1),'condor:The Gorge':bkCanyon(2),'crusher:The Press':bkPress,'rust:Overgrown Gears':bkArt('vinefactory'),'meadow:The Green Door':bkSunny,'crusher:Grind':bkGrind,'walls:The Engine Room':bkMachine,'forest:Deepwood':bkArt('darkwood'),'undertow:The Abyss':bkArt('deep')};
 let BKMODE=false;// while true, the piece art skips gameplay dressing (blocks, roofs, pits) and its glows
 function bkArt(k){return (a,b,x0,x1,t)=>{const span=22*T;cx.save();cx.globalAlpha=.72;BKMODE=true;
   try{for(let i=Math.floor((a-x0-span)/span);x0+i*span<b+40;i++){const S={x:x0+i*span,w:span,l:'bk',k};if(S.x+span<x0||S.x>x1)continue;
@@ -2943,7 +3032,7 @@ function bkFor(L,pt){const key=L.id+':'+pt.name;if(BACKS[key])return BACKS[key];
 // looks like it is standing on (and sliding along) the real floor, a low ground line at the floor's own depth hides
 // where the backdrop meets the ground, and a beam line hides where it meets the ceiling. Parts fade into each other.
 const GROUND={walls:'rail',crusher:'rail',decay:'rail',rust:'rail',meadow:'hedge',bramble:'hedge',forest:'hedge',rot:'hedge',
- ravine:'rocks',condor:'rocks',mountain:'snow',boss:'snow',caves:'rocks',centi:'rocks',beach:'dune',tide:'dune',water:'reef',undertow:'reef',
+ ravine:'rocks',condor:'rocks',mountain:'snow',boss:'snow',caves:'rocks',centi:'rocks',beach:'dune',tide:'dune',water:'reef',undertow:'reef',city:'stone',poseidon:'stone',
  fire:'ash',magma:'ash',town:'fence',blackout:'fence',citadel:'stone',trader:'stone'};
 const GCOL={rail:['#0d0f12','#1c2026'],hedge:['#0a1408','#16261a'],rocks:['#140e0c','#231a16'],snow:['#1c2430','#c8d6e4'],dune:['#3a2e20','#6a5638'],
  reef:['#06141c','#0e2a36'],ash:['#120806','#2a1410'],fence:['#0c0a10','#1e1a24'],stone:['#0e0c0a','#221e18']};
@@ -2970,7 +3059,7 @@ const LINKS={// id: [what is left over at the start, what shows up before the ex
  walls:[null,['poster','scrap']],crusher:[['poster','crate'],['scrap','puddle']],decay:[['scrap','crate'],['puddle','gear']],rust:[['puddle','gear'],['flower','grass','light']],
  meadow:[['gear','pipe','gear'],['thorn','grass']],bramble:[['grass','flower'],['rocks','cairn']],ravine:[['grass','thorn'],['rocks','bird']],condor:[['cairn','rocks'],['sapling','sapling']],
  forest:[['rocks','cairn'],['log','fern']],rot:[['log','fern'],['sand','shell','gull']],beach:[['log','cone','log'],['shell','sand']],tide:[['shell','anchor'],['buoy','ladder']],
- water:[['shell','buoy','anchor'],['shell','coral']],undertow:[['coral','shell'],['steam','glow']],fire:[['coral','steam','shell'],['lavarock','glow']],magma:[['lavarock','glow'],['cobbles','signpost']],
+ water:[['shell','buoy','anchor'],['shell','coral']],undertow:[['coral','shell'],['column','gold']],city:[['coral','shell','anchor'],['column','gold']],poseidon:[['column','gold'],['steam','glow']],fire:[['column','steam','gold'],['lavarock','glow']],magma:[['lavarock','glow'],['cobbles','signpost']],
  town:[['lavarock','cobbles','lavarock'],['lamp','crate']],blackout:[['lamp','crate'],['snow','pine']],mountain:[['lamp','cobbles','lamp'],['snow','pine']],boss:[['snow','pine'],['mine','icicle']],
  caves:[['snow','icicle','snow'],['crystal','mine']],centi:[['crystal','rocks'],['banner','crystal']],citadel:[['crystal','mine','crystal'],['banner']]};
 function linkSpots(L,from,to,k){const G=L.G[13],G2=L.G[12],out=[];if(!G)return out;for(let c=from;c<to&&out.length<k;c++){if(G[c]===1&&G[c+1]===1&&G[c-1]===1&&!G2[c]&&!G2[c+1]&&!G2[c-1]){out.push(c);c+=3;}}return out;}
@@ -3010,6 +3099,8 @@ function linkProp(k,x,F,t,old){const rust=old?'#6a4a32':'#7a808a';
   if(k==='icicle'){cx.fillStyle='rgba(210,240,255,.8)';for(let i=0;i<3;i++){cx.beginPath();cx.moveTo(x-14+i*12,F);cx.lineTo(x-9+i*12,F-14-i*4);cx.lineTo(x-4+i*12,F);cx.fill();}cx.fillStyle='rgba(150,200,240,.4)';cx.beginPath();cx.ellipse(x,F-1,26,3,0,0,6.29);cx.fill();return;}
   if(k==='mine'){cx.fillStyle='#4a3420';cx.fillRect(x-24,F-60,6,60);cx.fillRect(x+18,F-60,6,60);cx.fillRect(x-28,F-64,56,8);cx.fillStyle='#e8c070';cx.fillRect(x-3,F-54,6,8);const g=cx.createRadialGradient(x,F-50,0,x,F-50,40);g.addColorStop(0,'rgba(255,200,100,.3)');g.addColorStop(1,'rgba(255,200,100,0)');cx.fillStyle=g;cx.fillRect(x-40,F-90,80,80);return;}
   if(k==='crystal'){const c=old?['#6a5a8a','#5a7a8a']:['#b48cff','#8ad6ff'];for(let i=0;i<3;i++){cx.fillStyle=c[i%2];cx.beginPath();cx.moveTo(x-14+i*12,F);cx.lineTo(x-10+i*12,F-18-i*6);cx.lineTo(x-4+i*12,F-24-i*6);cx.lineTo(x+i*12,F);cx.fill();}return;}
+  if(k==='column'){cx.fillStyle=old?'#8a9a96':'#c8d8d2';cx.fillRect(x-14,F-16,28,16);cx.save();cx.translate(x+30,F-10);cx.rotate(old?1.45:-.2);cx.fillStyle=old?'#9aaaa6':'#d8e6e0';cx.fillRect(-10,-50,20,50);cx.fillStyle='rgba(0,0,0,.12)';for(let i=-6;i<8;i+=6)cx.fillRect(i,-50,2,50);cx.restore();return;}
+  if(k==='gold'){for(let i=0;i<6;i++){const sp=Math.sin(t*3+i*1.9)>.8;cx.fillStyle=sp?'#fff4b0':(old?'#a88a3a':'#e8b030');cx.beginPath();cx.ellipse(x-18+i*7,F-3-(i%3)*3,5,3,0,0,6.29);cx.fill();}return;}
   if(k==='banner'){cx.fillStyle='#3a3026';cx.fillRect(x-3,F-90,6,90);cx.fillStyle='#8a2a2a';cx.beginPath();cx.moveTo(x+3,F-88);cx.lineTo(x+34,F-88);cx.lineTo(x+34,F-50);cx.lineTo(x+18,F-58);cx.lineTo(x+3,F-50);cx.fill();cx.fillStyle='#e8c050';cx.beginPath();cx.arc(x+18,F-74,5,0,6.29);cx.fill();return;}}
 function drawPartArt(f,x0,x1,a,b,t){const sh=f.ownPar?0:(cam-x0)*.28;cx.save();cx.translate(sh,0);f(a-sh,b-sh,x0,x1+VW,t);cx.restore();}
 function drawSetBack(L,t){drawThresholds(L,t,0);const n=L.parts.length,FD=6*T,HF=FD/2,SL=LOWQ?3:16,V0=cam-60,V1=cam+VW+60;
@@ -3026,11 +3117,11 @@ function drawSetBack(L,t){drawThresholds(L,t,0);const n=L.parts.length,FD=6*T,HF
 // ---- spikes shaped like the place they are in (same footprint as the plain triangles, so hits are unchanged)
 const SKIN_OF={galesky:'thorn',training:'tri',room:'tri',assembly:'gear',machine:'gear',beltyard:'gear',grinder:'gear',press:'gear',leak:'nail',scrap:'nail',vinefactory:'thorn',scrapsky:'nail',mossgears:'gear',compactor:'gear',
  greendoor:'thorn',wildgrass:'thorn',thicket:'thorn',thornwall:'thorn',roots:'thorn',cliff:'rock',echo:'rock',narrow:'rock',cliffjump:'rock',rockpile:'rock',gorge:'rock',ancient:'thorn',hollow:'thorn',darkwood:'thorn',
- sporefield:'thorn',blight:'bone',mulch:'thorn',shore:'urchin',rockpools:'urchin',pier:'urchin',surge:'urchin',swell:'urchin',breaker:'urchin',shallows:'urchin',deep:'urchin',undertowp:'urchin',riptide:'urchin',drag:'urchin',drain:'urchin',
+ sporefield:'thorn',blight:'bone',mulch:'thorn',shore:'urchin',atl:'gold',rockpools:'urchin',pier:'urchin',surge:'urchin',swell:'urchin',breaker:'urchin',shallows:'urchin',deep:'urchin',undertowp:'urchin',riptide:'urchin',drag:'urchin',drain:'urchin',
  embers:'ember',forge:'ember',kiln:'ember',kindling:'ember',blaze:'ember',inferno:'ember',market:'stake',roofs:'stake',oldq:'stake',dusk:'stake',curfew:'stake',lightsout:'stake',foothills:'rock',pass:'icicle',summit:'icicle',
  avalanche:'icicle',whiteout:'icicle',peak:'icicle',glowcave:'crystal',mine:'rock',deepdark:'crystal',burrows:'rock',crystalmaze:'crystal',narrows:'crystal',gate:'gold',hall:'gold',lastword:'gold',thief:'stake',finish:'stake'};
 function skinCols(L){if(L.__skin)return L.__skin;const a=new Array(L.W).fill(null),n=L.parts.length;
-  for(let i=0;i<n;i++){const pt=L.parts[i],key=L.id+':'+pt.name,q=typeof PIECES!=='undefined'&&PIECES[key];let k=q?q[1]:null;if(key==='walls:The Engine Room')k='machine';if(key==='forest:Deepwood')k='darkwood';if(key==='undertow:The Abyss')k='deep';
+  for(let i=0;i<n;i++){const pt=L.parts[i],key=L.id+':'+pt.name,q=typeof PIECES!=='undefined'&&PIECES[key];let k=q?q[1]:null;if(key==='walls:The Engine Room')k='machine';if(L.id==='city'||L.id==='poseidon')k='shore';if(key==='forest:Deepwood')k='darkwood';if(key==='undertow:The Abyss')k='deep';
     const sk=k&&SKIN_OF[k];if(!sk||sk==='tri')continue;const x1=i+1<n?L.parts[i+1].x0:L.W;for(let x=pt.x0;x<x1&&x<L.W;x++)a[x]=sk;}return L.__skin=a;}
 function drawSpikeSkin(sk,px,py,up,col,t){const b=up?py+T:py,d=up?-1:1;// b = base line, d = direction the points face
   if(sk==='gear'){cx.fillStyle='#7a808a';cx.beginPath();cx.arc(px+20,b,20,up?Math.PI:0,up?2*Math.PI:Math.PI);cx.fill();cx.fillStyle='#9aa0aa';for(let i=0;i<5;i++){const a=(up?Math.PI:0)+(i+.5)*Math.PI/5;cx.save();cx.translate(px+20+Math.cos(a)*18,b+Math.sin(a)*18);cx.rotate(a);cx.fillRect(-2,-4,8,8);cx.restore();}cx.fillStyle='#2c3037';cx.beginPath();cx.arc(px+20,b,5,0,6.29);cx.fill();return;}
@@ -3380,11 +3471,23 @@ function drawGuide(L,t,fs0){if(!L.lessons||!L.lessons.length)return;const first=
   if(n>0)bubbleText('Blu',x,y-36,full.slice(0,n),fs0||14);}
 // ---- Deepwood's stalker: the dark itself, following. A wall of black with reaching branches and two eyes.
 function drawStalks(L,t){if(!L.stalks)return;for(const s of L.stalks){if(!s.on)continue;const x=s.x;if(x<cam-300||x>cam+VW+60)continue;
+  if(s.art==='collapse'){// the city falling in behind you: blocks of marble and a cloud of silt
+    const g2=cx.createLinearGradient(x-300,0,x+30,0);g2.addColorStop(0,'rgba(40,60,66,.98)');g2.addColorStop(.75,'rgba(70,96,100,.9)');g2.addColorStop(1,'rgba(90,120,120,0)');cx.fillStyle=g2;cx.fillRect(x-320,0,350,16*T);
+    for(let i=0;i<9;i++){const ph=(t*.9+i/9)%1,bx=x-40-((i*53)%200),by=2*T+ph*11*T;cx.save();cx.translate(bx,by);cx.rotate(ph*3+i);cx.fillStyle=i%2?'#c8d4cc':'#a8b6ae';cx.fillRect(-14,-10,28,20);cx.fillStyle='rgba(232,192,80,.6)';cx.fillRect(-14,-10,28,3);cx.restore();}continue;}
+  if(s.art==='pour'){// the Crucible's pour: a wave of molten metal filling the hall behind you
+    const g2=cx.createLinearGradient(x-300,0,x+30,0);g2.addColorStop(0,'#ffb040');g2.addColorStop(.75,'#ff7a1a');g2.addColorStop(1,'rgba(255,120,20,0)');cx.fillStyle=g2;
+    cx.beginPath();cx.moveTo(x-320,16*T);for(let y=16*T;y>=2*T;y-=20)cx.lineTo(x+Math.sin(t*4+y*.03)*14-(y<6*T?(6*T-y)*.35:0),y);cx.lineTo(x-320,2*T);cx.fill();
+    glowAt(x-40,8*T,260,'255,140,40',.35);for(let i=0;i<10;i++){const ph=(t*1.6+i*.1)%1;cx.fillStyle=`rgba(255,220,120,${1-ph})`;cx.fillRect(x-10+ph*60*Math.cos(i),3*T+((i*71)%(10*T))-ph*30,3,3);}continue;}
   const g=cx.createLinearGradient(x-260,0,x+40,0);g.addColorStop(0,'rgba(0,0,0,.98)');g.addColorStop(.8,'rgba(0,0,0,.92)');g.addColorStop(1,'rgba(0,0,0,0)');cx.fillStyle=g;cx.fillRect(x-260,0,300,16*T);
   cx.strokeStyle='#050605';cx.lineCap='round';for(let i=0;i<7;i++){const y=2.6*T+i*1.5*T,reach=26+Math.sin(t*2+i*1.3)*14;cx.lineWidth=5-i%3;cx.beginPath();cx.moveTo(x,y);cx.quadraticCurveTo(x+reach*.6,y-10,x+reach,y+Math.sin(t*3+i)*8);cx.stroke();}cx.lineCap='butt';
   const ey=7*T+Math.sin(t*.9)*30,bl=(t%3.5)<.15;if(!bl){cx.fillStyle='rgba(255,60,40,.95)';cx.shadowColor='#ff3a2a';cx.shadowBlur=LOWQ?0:14;cx.beginPath();cx.ellipse(x-30,ey,6,4,0,0,6.29);cx.ellipse(x-8,ey,6,4,0,0,6.29);cx.fill();cx.shadowBlur=0;}}}
 // ---- the Decayed Factory's sludge
 function drawSurges(L,t){if(!L.surges||!L.surges.length)return;for(const z of L.surges){const a=Math.max(z.x0,cam-40),b=Math.min(z.x1,cam+VW+40);if(a>=b)continue;
+  if(z.lava){// the Furnace's burn: lava floods up over the crust, then drains back and the crust goes dark
+    const y=Math.min(z.lvl,13*T),warm=z.st>=1?1:0;cx.fillStyle=warm?`rgba(255,110,30,${.35+.25*Math.sin(t*12)})`:'rgba(60,20,10,.9)';cx.fillRect(a,13*T-3,b-a,3);
+    if(z.st===1)for(let i=0;i<10;i++){const bx=a+((i*113)%(b-a)),ph=(t*1.5+i*.17)%1;cx.fillStyle=`rgba(255,170,60,${.8*(1-ph)})`;cx.beginPath();cx.arc(bx,13*T-ph*22,2+ph*3,0,6.29);cx.fill();}
+    if(z.lvl>=13*T)continue;const gg=cx.createLinearGradient(0,y,0,16*T);gg.addColorStop(0,'#ffd060');gg.addColorStop(.25,'#ff7a1a');gg.addColorStop(1,'#7a1a08');cx.fillStyle=gg;
+    cx.beginPath();cx.moveTo(a,16*T);for(let x=a;x<=b;x+=16)cx.lineTo(x,y+Math.sin(t*3+x*.04)*3);cx.lineTo(b,16*T);cx.fill();glowAt((a+b)/2,y,200,'255,130,40',.25);continue;}
   if(z.st===1||z.lvl<13*T){for(let i=0;i<8;i++){const bx=a+(((i*113)%(b-a))),ph=(t*1.3+i*.17)%1;cx.fillStyle=`rgba(150,210,70,${.7*(1-ph)})`;cx.beginPath();cx.arc(bx,13*T-ph*18,3+ph*3,0,6.29);cx.fill();}}
   if(z.lvl>=13*T)continue;const y=z.lvl,bot=16*T;const g=cx.createLinearGradient(0,y,0,bot);g.addColorStop(0,'rgba(140,200,60,.92)');g.addColorStop(.3,'rgba(80,130,40,.95)');g.addColorStop(1,'rgba(30,50,20,.98)');
   cx.fillStyle=g;cx.beginPath();cx.moveTo(a,bot);for(let x=a;x<=b;x+=16)cx.lineTo(x,y+Math.sin(t*3+x*.04)*3);cx.lineTo(b,bot);cx.fill();
@@ -3394,6 +3497,10 @@ function drawSurges(L,t){if(!L.surges||!L.surges.length)return;for(const z of L.
 // The tufts ripple during the warning, so a gust never comes without notice.
 function drawWinds(L,t){if(!L.winds||!L.winds.length)return;for(const z of L.winds){const a=Math.max(z.x0,cam-40),b=Math.min(z.x1,cam+VW+40);if(a>=b)continue;
   const s=z.now,str=Math.min(1,Math.abs(s)/260),dir=s<0?-1:1,rip=z.st===1?Math.sin(t*22)*.5:0;
+  if(z.heat){// the bellows: a shimmer on the floor while it fills, then a blast of hot air and sparks
+    if(z.st===1){cx.fillStyle='rgba(255,140,60,.18)';cx.fillRect(a,12*T,b-a,T);}if(str<.05)continue;const n=Math.round(14+30*str);cx.strokeStyle=`rgba(255,170,90,${.15+.35*str})`;cx.lineWidth=2;cx.beginPath();
+    for(let i=0;i<n;i++){const span=b-a,sx=a+(((i*131+t*520*dir)%span)+span)%span,sy=2.6*T+((i*67)%(10*T)),len=24+40*str;cx.moveTo(sx,sy);cx.lineTo(sx-dir*len,sy+Math.sin(t*9+i)*3);}cx.stroke();
+    for(let i=0;i<12;i++){const span=b-a,sx=a+(((i*197+t*700*dir)%span)+span)%span;cx.fillStyle='rgba(255,220,120,.9)';cx.fillRect(sx,3*T+((i*53)%(9*T)),3,2);}continue;}
   cx.strokeStyle='#5f9a44';cx.lineWidth=3;cx.lineCap='round';cx.beginPath();
   for(let x=Math.ceil(a/24)*24;x<b;x+=24){const lean=(s/260)*14+rip*6+Math.sin(t*2+x*.05)*2;cx.moveTo(x,13*T);cx.quadraticCurveTo(x+lean*.4,13*T-8,x+lean,13*T-15);
     if(z.shelter&&!(z.bare&&z.bare.some(r=>x+12>=r[0]&&x+12<r[1]))){cx.moveTo(x+12,2*T);cx.quadraticCurveTo(x+12+lean*.08,2*T+8,x+12+lean*.15,2*T+15);}}cx.stroke();cx.lineCap='butt';
@@ -3479,7 +3586,7 @@ ATYPES.forEach(([k,slot,nm,price],ti)=>{const nv=slot==='cape'?8:4;for(let v=0;v
 // boss trophies
 const TROPHY={crusher:['helm','#ffcf3a','#2a2f3a',"Foreman's Helm"],bramble:['flowers','#c0303e','#ffe066','Thorn Bloom Crown'],rot:['antlers','#e8dcc4','#d06cff','Rot Antlers'],tide:['tricorn','#e0553a','#fff2d6',"Tide King's Tricorn"],
  undertow:['lure','#134a7a','#7fe7ff','Abyss Lure'],magma:['flamecape','#3a120a','#ff8a2a','Salamander Mantle'],blackout:['wmoth','#2a2238','#ffd27a','Moth Wings'],boss:['viking','#c8b898','#eef4fa','Yeti Horns'],
- rust:['helm','#5a7a3a','#c87a3a',"Mossy Foreman's Helm"],condor:['wbird','#8a7a6a','#d8b48a','Stone Condor Wings'],centi:['tiara','#b9a0ff','#4a3a8a','Crystal Crown']};
+ rust:['helm','#5a7a3a','#c87a3a',"Mossy Foreman's Helm"],condor:['wbird','#8a7a6a','#d8b48a','Stone Condor Wings'],centi:['tiara','#b9a0ff','#4a3a8a','Crystal Crown'],poseidon:['tiara','#e8c050','#2a7ad0','Crown of the Deep']};
 for(const b in TROPHY){const [k,c1,c2,nm]=TROPHY[b];const slot=k==='flamecape'?'cape':(k==='wmoth'||k==='wbird')?'back':'hat';ACC['tr_'+b]={id:'tr_'+b,type:k,slot,name:nm,c1,c2,src:'boss',boss:b};}
 ACC.tr_trader={id:'tr_trader',type:'merchant',slot:'hat',name:"Trader's Hat",c1:'#5a1a8a',c2:'#ffcf3a',src:'trader'};
 // the original 17 cosmetics, now with slots
@@ -3654,7 +3761,7 @@ onTap($('slotsBack'),()=>show('title'));
 function confirmBox(msg,yes,no){$('cMsg').textContent=msg;const y=$('cYes'),n=$('cNo');y.onclick=e=>{e.preventDefault();yes();};n.onclick=e=>{e.preventDefault();no();};show('confirm');}
 function openSlot(i){slotIdx=i;SL=SAVE.slots[i];persist(true);buildHub();show('hub');}
 // ---- hub / map ----
-const THEMECOL=['#ff8a5c','#7ddc6a','#7fd6ff','#ffab5c','#a8c07a','#ffd9a0','#ffd27a','#e6f4ff','#ffe2a0','#9ab86a','#f0a070','#b9a0ff'];const BOSSCOL={crusher:'#ff3b3b',bramble:'#ffe066',undertow:'#bff4ff',magma:'#ff8a2a',cold:'#cfe8ff',rot:'#d06cff',tide:'#5fe0d0',blackout:'#ffffff',rust:'#9ab86a',condor:'#d8b48a',centi:'#b9a0ff'};
+const THEMECOL=['#ff8a5c','#7ddc6a','#7fd6ff','#ffab5c','#a8c07a','#ffd9a0','#ffd27a','#e6f4ff','#ffe2a0','#9ab86a','#f0a070','#b9a0ff','#7fe0d0'];const BOSSCOL={poseidon:'#7fe0d0',crusher:'#ff3b3b',bramble:'#ffe066',undertow:'#bff4ff',magma:'#ff8a2a',cold:'#cfe8ff',rot:'#d06cff',tide:'#5fe0d0',blackout:'#ffffff',rust:'#9ab86a',condor:'#d8b48a',centi:'#b9a0ff'};
 function buildHub(){try{rushHub();}catch(e){}if(SL)setTimeout(checkConds,600);$('hubSlot').textContent=`Slot ${slotIdx+1}`;$('hubWallet').textContent=`◆ ${SL.wallet}`;$('hubPct').textContent=`${progress(SL)}% complete · ✦ ${SL.secrets.length}/10 secrets · ${fmtT(SL.play)}`;
   const m=$('map');m.innerHTML='';
   LEVELS.forEach((L,li)=>{if(L.stall||L.custom)return;if(L.hidden&&!(SL.cleared.citadel&&(ownsAll(SL)||SL.stolen||SL.cleared[L.id])))return;const un=unlocked(li),cl=SL.cleared[L.id];const got=(SL.motes[L.id]||[]).length,tot=moteTotal(li);
@@ -3740,7 +3847,7 @@ const TIPS=["In the citadel, the narrator gives orders. Don't follow them.","Bos
 const lc=$('lc'),lx=lc.getContext('2d');let loadT=0,loadCb=null,loadLi=0,loadDur=2.4;
 function startLevel(li,startCp){mode='load';setAt(li,startCp);persist();show('load');loadT=0;loadLi=li;const L=LEVELS[li];
   $('lName').textContent='';$('lParts').innerHTML=L.parts.map((p,i)=>`<span>${ROMAN[i]} · ${p.name}</span>`).join('');$('lTip').textContent=TIPS[Math.floor(Math.random()*TIPS.length)];
-  $('lKind').textContent=L.rush?'BOSS RUSH · ELEVEN BOSSES, ONE RUN':L.final?'THE FINAL AREA':L.boss?`BOSS · AREA ${L.area}`:`AREA ${L.area} OF 11`;
+  $('lKind').textContent=L.rush?'BOSS RUSH · ELEVEN BOSSES, ONE RUN':L.final?'THE FINAL AREA':L.boss?`BOSS · AREA ${L.area}`:`AREA ${L.area} OF ${AREA_COUNT}`;
   loadCb=()=>{loadLevel(li,startCp||0);mode='game';paused=false;clearInput();show(null);const LL=LEVELS[li];musSting(LL.boss||LL.rush?'boss':'lvl',LL.theme);};}
 function drawLoad(dt){loadT+=dt;const L=LEVELS[loadLi];const k=Math.min(1,loadT/loadDur);
   const full=L.name;$('lName').textContent=full.slice(0,Math.ceil(full.length*Math.min(1,loadT/1.0)));$('lBar').style.width=(k*100)+'%';
@@ -3877,9 +3984,9 @@ window.__cube={P,KB,SEG,LEVELS,buildLevel,get L(){return G_},get cp(){return cp}
 // Loading: full-screen cinematic chase scenes, a different creature and stunt each time.
 // Title: the menu cube is playable (tap to flip), collects motes, dodges spikes, gets visitors.
 loadDur=3.4;
-const BKINDS=['crusher','rust','bramble','condor','rot','tide','undertow','magma','blackout','cold','centi'];
-const BTHEME={crusher:0,bramble:1,rot:4,tide:5,undertow:2,magma:3,blackout:6,cold:7,rust:9,condor:10,centi:11};
-const BNAME={crusher:'The Crusher',bramble:'The Bramble Wyrm',rot:'The Rot Stag',tide:'The King Crab',undertow:'The Leviathan',magma:'The Magma Salamander',blackout:'The Lamp-Eater',cold:'The Yeti',rust:'The Rust Crusher',condor:'The Stone Condor',centi:'The Crystal Centipede'};
+const BKINDS=['crusher','rust','bramble','condor','rot','tide','undertow','poseidon','magma','blackout','cold','centi'];
+const BTHEME={poseidon:12,crusher:0,bramble:1,rot:4,tide:5,undertow:2,magma:3,blackout:6,cold:7,rust:9,condor:10,centi:11};
+const BNAME={poseidon:'Poseidon',crusher:'The Crusher',bramble:'The Bramble Wyrm',rot:'The Rot Stag',tide:'The King Crab',undertow:'The Leviathan',magma:'The Magma Salamander',blackout:'The Lamp-Eater',cold:'The Yeti',rust:'The Rust Crusher',condor:'The Stone Condor',centi:'The Crystal Centipede'};
 const SCN={chase:'THE CHASE',flip:'FLIP OR FLATTEN',close:'CLOSE CALL',swim:'DEEP WATER'};
 ACC.tr_menu={id:'tr_menu',type:'tiara',slot:'hat',name:'Opening Act Crown',c1:'#ffd970',c2:'#d8322f',src:'menu'};
 // draw a creature outside the game: borrow the boss globals for one call
@@ -3891,7 +3998,7 @@ let LS=null;
 function levelBoss(L){if(L.boss)return L.pursuer;if(L.final)return BKINDS[Math.floor(Math.random()*BKINDS.length)];const b=LEVELS.find(l=>l.boss&&l.area===L.area);return b?b.pursuer:'cold';}
 function initLoad(){const L=LEVELS[loadLi];const k1=levelBoss(L);let k2;do{k2=BKINDS[Math.floor(Math.random()*BKINDS.length)];}while(k2===k1);
   const types=['chase','flip','close'];const t1=types[Math.floor(Math.random()*3)];let t2;do{t2=types[Math.floor(Math.random()*3)];}while(t2===t1);
-  LS={li:loadLi,sc:[{k:k1,ty:k1==='undertow'?'swim':t1},{k:k2,ty:k2==='undertow'?'swim':t2}],cur:-1,clock:0,fx:[],proj:[],flash:0};}
+  LS={li:loadLi,sc:[{k:k1,ty:k1==='undertow'||k1==='poseidon'?'swim':t1},{k:k2,ty:k2==='undertow'||k2==='poseidon'?'swim':t2}],cur:-1,clock:0,fx:[],proj:[],flash:0};}
 function drawLoad(dt){loadT+=dt;const L=LEVELS[loadLi];if(!LS||LS.li!==loadLi||loadT<=dt*1.01)initLoad();const k=Math.min(1,loadT/loadDur);
   const full=L.name;$('lName').textContent=full.slice(0,Math.ceil(full.length*Math.min(1,loadT/1.0)));$('lBar').style.width=(k*100)+'%';
   const half=loadDur/2,si=loadT<half?0:1,S=LS.sc[si];if(si!==LS.cur){LS.cur=si;LS.clock=0;LS.fx=[];LS.proj=[];LS.flash=1;sfx('whoosh');sfx('roar',{k:S.k});LS.flipAt=0;LS.g=1;LS.p=0;LS.thrown=0;$('lScene').textContent=`SCENE ${si+1} · ${SCN[S.ty]} · ${BNAME[S.k].toUpperCase()}`;}
@@ -4001,7 +4108,7 @@ function drawMenuBg(rdt){menuT+=rdt;if(mode==='load')return;const t=menuT,on=tit
 // and share it as a text code.
 const EH=16;
 const ETOOLS=[['#','Block'],['^','Spike'],['~','Lava'],['=','Crumble'],['pad','Bounce'],['saw','Saw'],['mote','Mote'],['cp','Checkpoint'],['start','Start'],['exit','Exit'],['erase','Erase'],['pan','Move view']];
-const THEMES=['Factory','Meadow','Water','Fire','Forest','Beach','Town','Mountain','Citadel','Decayed Factory','Ravine','Caves'];
+const THEMES=['Factory','Meadow','Water','Fire','Forest','Beach','Town','Mountain','Citadel','Decayed Factory','Ravine','Caves','Atlantis'];
 let CUST=null,ED=null,edUndo=[];
 function edNew(w){w=w||60;const g=[];for(let r=0;r<EH;r++){g.push(new Array(w).fill(r<2||r>12?'#':'.'));}return {name:'My Level',w,theme:0,g,o:{[`3,12`]:'start',[`${w-4},12`]:'exit',['10,12']:'mote',['14,10']:'mote'}};}
 function edSnap(){edUndo.push(JSON.stringify(ED));if(edUndo.length>60)edUndo.shift();}
@@ -4093,7 +4200,7 @@ function drawEditor(dt){menuT+=dt;const t=menuT;cx.setTransform(DPR,0,0,DPR,0,0)
 // ================= BOSS RUSH v0.19 =================
 // Unlocked after the Citadel. One run through all eleven bosses in story order: one chase part from
 // each, picked at random. The boss changes as you cross into its part. 25 accessories are won here.
-const RUSH_ORDER=['crusher','rust','bramble','condor','rot','tide','undertow','magma','blackout','boss','centi'];
+const RUSH_ORDER=['crusher','rust','bramble','condor','rot','tide','undertow','poseidon','magma','blackout','boss','centi'];
 LEVELS.push({id:'rush',hidden:1,rush:1,boss:1,pursuer:'crusher',name:'Boss Rush',theme:0,area:0,parts:[]});
 function rushSeedRnd(seed){let s=seed>>>0||1;return()=>{s=(s*1664525+1013904223)>>>0;return s/4294967296;};}
 function buildRush(seed){const R=seed?rushSeedRnd(seed):Math.random,L=LEVELS.find(l=>l.rush);L.parts=[];
@@ -4130,6 +4237,7 @@ const RUSHACC=[
  ['rot','mushroom','hat','Rotcap','#6a4a8a','#c8e070'],
  ['tide','tbubbles','trail','Tidewater Trail','#5fe0d0','#e8fffb'],
  ['undertow','lei','neck','Kelp Lei','#2a8a6a','#5fe0d0'],
+ ['poseidon','tbubbles','trail','Atlantean Trail','#e8c050','#7fe0d0'],
  ['magma','aflame','aura','Magma Aura','#ff5a1a','#ffd27a'],
  ['blackout','mask','face','Lamp-Eater Mask','#111111','#ffd27a'],
  ['boss','tsnow','trail','Yeti Frost Trail','#cfe8ff','#ffffff'],
@@ -4442,6 +4550,7 @@ const MOODS={
  t9:{root:47,s:'dor',prog:[0,2,3,4],bpm:70,bright:.35,arp:.45,bell:.1},   // Decayed Factory
  t10:{root:55,s:'mix',prog:[0,6,3,4],bpm:78,bright:.65,arp:.6,bell:.18},  // Ravine
  t11:{root:49,s:'phr',prog:[0,5,6,4],bpm:60,bright:.3,arp:.4,bell:.35},   // Caves
+ t12:{root:50,s:'dor',prog:[0,3,4,0],bpm:64,bright:.5,arp:.55,bell:.45},  // Atlantis
  boss:{root:45,s:'min',prog:[0,4,3,4],bpm:126,bright:.55,arp:.9,bell:0,pulse:1,drum:1},
  surv:{root:43,s:'phr',prog:[0,1,0,5],bpm:132,bright:.5,arp:.85,bell:0,pulse:1,drum:1}};
 const mtof=m=>440*Math.pow(2,(m-69)/12);
