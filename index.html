@@ -656,6 +656,19 @@ SEG.chimney={w:()=>10,b(B,x,p,f){B.setp('chimney',x,10);B.cp(x);},bot(s,rx,E){E.
 SEG.columns={w:()=>34,
   b(B,x,p,f){B.water(x,x+33);B.curr(x,2,34,11,50,0);[[9,1],[15,-1],[21,1],[27,-1]].forEach(([a,d])=>{if(d>0){f(x+a,7,x+a,12,1);f(x+a,6,x+a,6,2);}else{f(x+a,2,x+a,7,1);f(x+a,8,x+a,8,3);}});B.mote(x+12,4);B.mote(x+18,10);B.mote(x+24,4);B.cp(x);},
   bot(s,rx,E){E.r(1);const nx=[9,15,21,27].find(a=>a+.3>rx);const ty=nx===undefined?380:([9,21].includes(nx)?150:400);swimTo(E,ty);}};
+// ---- the Abyssal City is breaking apart ----
+// cracked domes: blocks of marble work loose and drop through the water. Wait for one to fall, then swim under the crack.
+SEG.masonry={w:p=>6+(p.n||3)*5,
+  b(B,x,p,f){const n=p.n||3,w=6+n*5;B.water(x,x+w-1);for(let i=0;i<n;i++)B.haz({k:'drip',stone:1,x:x+5+i*5+.5,per:p.per||2.8,ph:i*.9,col:'#c8d8d2'});for(let i=0;i<n;i++)B.mote(x+7.5+i*5,10);B.cp(x);},
+  bot(s,rx,E,p){const n=p.n||3;s.i=s.i||0;swimTo(E,330);if(s.i>=n){E.r(1);return;}const st=3.4+s.i*5,h=E.seg.haz[s.i];
+    if(s.go){E.r(1);if(rx>st+2.6){s.go=0;s.i++;}}else{E.r(rx<st?1:0);if(rx>=st-.1&&!h.fall&&h.tt<.5)s.go=1;}}};
+// burst aqueduct pipes: they still carry the sea, straight up
+SEG.pipes={w:p=>4+p.n*4,
+  b(B,x,p,f){B.pipe=1;SEG.jets.b(B,x,p,f);B.pipe=0;},bot(s,rx,E,p){SEG.jets.bot(s,rx,E,p);}};
+// the aqueduct: a channel overhead, the current racing through it, rubble on the street below
+SEG.aqueduct={w:()=>16,
+  b(B,x,p,f){B.water(x,x+15);f(x+1,2,x+15,8,1);f(x+5,12,x+6,12,1);f(x+11,12,x+12,12,1);B.curr(x+1,9,15,4,150,0);B.mote(x+3,11);B.mote(x+9,10.4);B.mote(x+14,11);B.cp(x);},
+  bot(s,rx,E){E.r(1);swimTo(E,380);}};
 SEG.bossrun={w:p=>p.n,
   b(B,x,p,f){(p.pits||[]).forEach(a=>p.lava?f(x+a,13,x+a+1,13,5):f(x+a,13,x+a+1,15,0));if(p.water){B.water(x,x+p.n-1);B.strikeZone(x+1,x+p.n-2,1);}else B.strikeZone(x,x+p.n-2,0,(p.pits||[]).map(q=>x+q));for(let i=3;i<p.n-1;i+=4)B.mote(x+i+.5,(i/4)%2?2.4:12.5);},
   bot(s,rx,E,p){const P=E.P;E.r(1);const ks=E.L.strikes;
@@ -759,9 +772,9 @@ const LEVELS=[
   {name:'The Drain', theme:2,wall:192,segs:[['bossrun',{n:14,water:1}],['bob',{k:'wdown'}],['rapids',{}],['core',{water:1}]]},
   {name:'The Abyss', theme:2,wall:160,segs:[['rapids',{}],['trench',{}],['wjelly',{}],['bossrun',{n:24,water:1}],['bob',{k:'wdark'}],['core',{water:1}],['exit',{}]]}]},
  {id:'city',area:7,name:'The Abyssal City',theme:12,parts:[
-  {name:'The Drowned Gate',segs:[['start',{say:210}],['wcalm',{n:8}],['columns',{say:211}],['wcalm',{n:4}],['jets',{n:3,say:212}],['wcalm',{n:4}],['columns',{}],['wcalm',{n:3}]]},
-  {name:'The Street of Statues',segs:[['wtunnel',{say:213}],['wcalm',{n:3}],['jets',{n:4}],['wjelly',{say:214}],['wcalm',{n:3}],['columns',{}],['wtunnel',{}],['jets',{n:3}],['wcalm',{n:3}]]},
-  {name:'The Temple Steps',segs:[['wcalm',{n:4,say:215}],['columns',{collapse:110}],['wcalm',{n:4,collapse:110}],['jets',{n:3,collapse:110}],['columns',{collapse:110}],['wcalm',{n:8,collapse:110,say:216}],['exit',{}]]}]},
+  {name:'The Drowned Gate',segs:[['start',{say:210}],['wcalm',{n:6}],['masonry',{say:218}],['wcalm',{n:3}],['columns',{say:211}],['wcalm',{n:3}],['masonry',{n:3}],['wcalm',{n:3}]]},
+  {name:'The Street of Statues',segs:[['aqueduct',{say:213}],['wcalm',{n:3}],['pipes',{n:3,say:212}],['wjelly',{say:214}],['columns',{}],['masonry',{n:4,per:2.5}],['aqueduct',{}],['pipes',{n:4}],['wcalm',{n:3}]]},
+  {name:'The Temple Steps',segs:[['wcalm',{n:4,say:215}],['columns',{collapse:110}],['masonry',{n:3,collapse:110}],['pipes',{n:3,collapse:110}],['columns',{collapse:110}],['wcalm',{n:8,collapse:110,say:216}],['exit',{}]]}]},
  {id:'poseidon',area:7,boss:1,pursuer:'poseidon',name:'Poseidon',theme:12,fmt:'The god of the city, and his trident',parts:[
   {name:'The Forum', theme:12,wall:186,segs:[['start',{say:217}],['bossrun',{n:18,water:1}],['rapids',{}],['core',{water:1}]]},
   {name:'The Storm', theme:12,wall:190,segs:[['bossrun',{n:16,water:1}],['jets',{n:3}],['bossrun',{n:14,water:1}],['core',{water:1}]]},
@@ -860,7 +873,8 @@ const SAY={
  30:"Here the water simply hung in the air, as if it had forgotten which way was down.",31:"__SWIM__",32:"The current pulled toward the teeth. Unless the cube changed which way 'toward' meant.",
  33:"Even the water had rules down here. The light lines ignored them all.",
  200:"The furnace breathed. When it breathed in, the lava went down, and the crust could be walked on.",201:"Bellows. Something enormous was fanning the fire.",202:"The hammers kept time. Whatever they were making, it was still glowing.",203:"Somewhere ahead, a crucible tipped over.",204:"A chimney. And at the top of it, the sky.",
- 210:"Below the Leviathan, the water got very still. Then the lights came on.",211:"The columns had fallen long ago. Some fell from above, some from below. The city no longer cared which way was up.",212:"The fountains still worked. Nobody had told them the city was gone.",213:"The aqueducts still carried water. Very fast.",214:"Jellyfish had moved into the statues. They were not good tenants.",215:"The city groaned. Stone was giving way somewhere behind.",216:"The temple doors were open. Someone was home.",217:"He was a cube, like you. Blue, with a crown. The trident was much too big for him. He did not seem to know that.",
+ 210:"Below the Leviathan, the water got very still. Then the lights came on.",211:"The columns had fallen long ago. Some fell from above, some from below. The city no longer cared which way was up.",212:"The aqueducts had burst. The water still came, just not where it was meant to go.",213:"Overhead, an aqueduct still carried the sea across the street. Very fast.",214:"Jellyfish had moved into the statues. They were not good tenants.",215:"The city groaned. Stone was giving way somewhere behind.",216:"The temple doors were open. Someone was home.",217:"He was a cube, like you. Blue, with a crown, and no face at all. The trident was much too big for him. He did not seem to know that.",
+ 218:"The domes were cracked. Every so often, a piece of one let go.",
  40:"Then it got hot.",41:"The vents breathed. In. Out. In.",42:"The floor was cooling, but not fast enough to stand on for long.",
  70:"Conveyors don't care which way you're going.",71:"Past the meadow the trees got older, and taller, and quieter.",72:"The forest had no floor worth mentioning. Only branches, and things that hung from them.",73:"Under the roots it was dark and warm. The cube walked on the ceiling, out of habit now.",74:"The forest started to rot behind it, all at once, as if it had been waiting.",
  75:"Then sand. The cube had never seen so much floor in one place.",76:"The crabs were not unfriendly. They simply did not stop.",77:"The sea breathed in and out. When it breathed out, everything went with it.",78:"The pier had been built by someone in a hurry.",79:"The tide turned around. It was coming for the cube now.",
@@ -921,7 +935,7 @@ function buildLevel(li){
     curr(x,y,w,h,fx,fy,tm){const c=Object.assign({x:x*T,y:y*T,w:w*T,h:h*T,fx,fy,st:2},tm||{});Lv.curr.push(c);cur.curr.push(c);},
     surf(x0,x1,y,v){for(let i=x0;i<=x1;i++)if(i>=0&&i<W)SURF[y][i]=v;},
     arena(x0,x1,need,ph){const A={x0:x0*T,x1:x1*T,ph,need,got:0,done:false,cmd:null,pause:1.6,last:null,t:0,win:1,flash:null};Lv.arenas.push(A);cur.arena=A;const g={x:x1*T,y:2*T,w:T,h:11*T,open:false,A};Lv.gates.push(g);A.gate=g;},
-    vent(x,dir,len,per,on,ph,kind){const v={x:x*T+20,dir,len,per,on,ph,st:0,kind:kind||'fire'};Lv.vents.push(v);cur.vents.push(v);},
+    vent(x,dir,len,per,on,ph,kind){const v={x:x*T+20,dir,len,per,on,ph,st:0,kind:kind||'fire'};if(this.pipe)v.pipe=1;Lv.vents.push(v);cur.vents.push(v);},
     fish(x0,x1,n){for(let i=0;i<n;i++)Lv.fish.push({x:(x0+1+Math.random()*(x1-x0-2))*T,y:(3+Math.random()*8)*T,x0:x0*T,x1:x1*T,v:(30+Math.random()*40)*(Math.random()<.5?-1:1),p:Math.random()*6.28,c:['#7fd6ff','#ffd27a','#b9f0c8'][i%3]});},
     bench(x){Lv.bench={x:x*T,x0:(x-.5)*T,x1:(x+3)*T};},
     warm(x){Lv.warm.push(x*T);},
@@ -1332,7 +1346,7 @@ function step(dt){dt*=WKTS;if(G_&&G_.winds&&G_.winds.length)stepWinds(G_);if(G_&
       if(v===5&&ov(P.x,P.y,P.w,P.h,tx*T,ty*T+6,T,T-6))die('lava');}
     for(const s of L.haz){if(s.k==='piston'){if(ov(P.x+3,P.y+3,P.w-6,P.h-6,s.x,2*T,s.w,s.bot-2*T))die('haz');continue;}
       const hitC=(x,y,r)=>{const qx=Math.max(P.x,Math.min(x,P.x+P.w)),qy=Math.max(P.y,Math.min(y,P.y+P.h));return (qx-x)**2+(qy-y)**2<r*r;};
-      if(s.k==='drip'){if(s.fall&&hitC(s.x,s.y,8))die('haz');continue;}
+      if(s.k==='drip'){if(s.fall&&hitC(s.x,s.y,s.stone?15:8))die('haz');continue;}
       if(s.k==='swing'){if(hitC(s.bx2,s.by2,s.r-3))die('haz');continue;}
       if(s.k==='bat'){if(hitC(s.bx2,s.by2,11))die('haz');continue;}
       if(s.k==='log'){if(!s.on)continue;const qx=Math.max(P.x,Math.min(s.x,P.x+P.w)),qy=Math.max(P.y,Math.min(s.y,P.y+P.h));if((qx-s.x)**2+(qy-s.y)**2<(s.r-3)**2)die('haz');continue;}
@@ -1649,6 +1663,7 @@ function draw(rdt){const L=G_;
     if(v.kind==='laser'){cx.fillStyle='#1a1d26';cx.fillRect(v.x-10,2*T,20,8);cx.fillRect(v.x-10,13*T-8,20,8);cx.fillStyle=v.st===2?'#ff4a5a':v.st===1?`rgba(255,74,90,${.5+.5*Math.sin(t*40)})`:'rgba(255,74,90,.25)';cx.fillRect(v.x-6,2*T+6,12,3);cx.fillRect(v.x-6,13*T-9,12,3);
       if(v.st===2){cx.save();cx.shadowColor='#ff4a5a';cx.shadowBlur=16;cx.fillStyle='rgba(255,90,100,.9)';cx.fillRect(v.x-2.5,2*T+8,5,11*T-16);cx.fillStyle='rgba(255,220,225,.9)';cx.fillRect(v.x-1,2*T+8,2,11*T-16);cx.restore();}
       else if(v.st===1){cx.strokeStyle=`rgba(255,74,90,${.25+.2*Math.sin(t*30)})`;cx.setLineDash([4,8]);cx.lineWidth=1.5;cx.beginPath();cx.moveTo(v.x,2*T+8);cx.lineTo(v.x,13*T-8);cx.stroke();cx.setLineDash([]);}continue;}
+    if(v.kind==='jet'&&v.pipe){const F=13*T;cx.fillStyle='#6a4a22';cx.fillRect(v.x-22,F-16,44,16);cx.fillStyle='#8a6a32';cx.fillRect(v.x-22,F-16,44,4);cx.fillStyle='#2a1a0a';cx.beginPath();cx.moveTo(v.x-14,F-16);cx.lineTo(v.x-6,F-22);cx.lineTo(v.x+2,F-16);cx.lineTo(v.x+9,F-21);cx.lineTo(v.x+14,F-16);cx.fill();}
     if(v.kind==='jet'){cx.fillStyle='#0a2236';cx.fillRect(v.x-20,13*T-8,40,8);cx.fillStyle=v.st===1?`rgba(190,235,255,${.5+.4*Math.sin(t*30)})`:'rgba(190,235,255,.3)';cx.fillRect(v.x-14,13*T-6,28,2);
       if(v.st>=1){const n=v.st===2?26:6;cx.strokeStyle=`rgba(225,245,255,${v.st===2?.75:.4})`;cx.lineWidth=1.5;for(let i=0;i<n;i++){const u=(t*(v.st===2?1.6:.4)+i*.137)%1;const yy=13*T-u*(v.st===2?11*T:60),xx=v.x+Math.sin(i*2.3+t*6)*(v.st===2?20:8);cx.beginPath();cx.arc(xx,yy,2+(i%3),0,6.29);cx.stroke();}
         if(v.st===2){cx.fillStyle='rgba(200,240,255,.12)';cx.fillRect(r[0],r[1],r[2],r[3]);}}continue;}
@@ -1675,6 +1690,10 @@ function draw(rdt){const L=G_;
     if(s.k==='log'){if(!s.on||!vis(s.x-20,40))continue;cx.save();cx.translate(s.x,s.y);cx.rotate(s.rot);cx.fillStyle='#6b4423';cx.beginPath();cx.arc(0,0,16,0,6.29);cx.fill();cx.strokeStyle='#a87c4a';cx.lineWidth=2;cx.beginPath();cx.arc(0,0,10,0,6.29);cx.stroke();cx.beginPath();cx.arc(0,0,4,0,6.29);cx.stroke();cx.beginPath();cx.moveTo(-16,0);cx.lineTo(16,0);cx.stroke();cx.restore();continue;}
     if(s.k==='drip'&&s.cone){if(!vis(s.x-40,80))continue;cx.strokeStyle='#4a3420';cx.lineWidth=7;cx.beginPath();cx.moveTo(s.x-40,2*T+2);cx.quadraticCurveTo(s.x,2*T+18,s.x+40,2*T+4);cx.stroke();cx.fillStyle='#3f6a2e';for(let i=-2;i<=2;i++){cx.beginPath();cx.ellipse(s.x+i*15,2*T+14+Math.abs(i)*2,9,5,i*.3,0,6.29);cx.fill();}
       const cy2=s.fall?s.y:2*T+18+(s.grow||0)*6,sc=s.fall?1:.55+(s.grow||0)*.45;cx.save();cx.translate(s.x,cy2);cx.scale(sc,sc);if(s.fall)cx.rotate(clock*6);cx.fillStyle='#7a5530';cx.beginPath();cx.ellipse(0,0,8,11,0,0,6.29);cx.fill();cx.strokeStyle='#4a3218';cx.lineWidth=1.5;for(let k=-1;k<=1;k++){cx.beginPath();cx.moveTo(-8,k*5);cx.lineTo(8,k*5+3);cx.stroke();}cx.restore();continue;}
+    if(s.k==='drip'&&s.stone){if(!vis(s.x-40,80))continue;const top=2*T;// a crack in the dome; a block of marble works loose, then drops
+      cx.strokeStyle='#0a1a20';cx.lineWidth=2;cx.beginPath();cx.moveTo(s.x-30,top+2);cx.lineTo(s.x-12,top+10);cx.lineTo(s.x,top+4);cx.lineTo(s.x+14,top+12);cx.lineTo(s.x+32,top+3);cx.stroke();
+      const sh=s.fall?0:(s.grow>.7?Math.sin(clock*40)*2*(s.grow-.7)/.3:0),y=s.fall?s.y:top+14;cx.save();cx.translate(s.x+sh,y);if(s.fall)cx.rotate((s.y-top)*.01);cx.fillStyle='#c8d8d2';cx.fillRect(-15,-12,30,24);cx.fillStyle='rgba(232,192,80,.7)';cx.fillRect(-15,-12,30,4);cx.fillStyle='rgba(0,0,0,.15)';cx.fillRect(-15,6,30,6);cx.restore();
+      if(!s.fall&&s.grow>.6){for(let i=0;i<4;i++){const ph=(clock*1.5+i/4)%1;cx.fillStyle=`rgba(200,220,215,${.5*(1-ph)})`;cx.fillRect(s.x-20+i*12,top+14+ph*60,3,3);}}continue;}
     if(s.k==='drip'){if(!vis(s.x-20,40))continue;const c1=s.col||'#9a6a2a';cx.fillStyle='#3a3a30';cx.fillRect(s.x-10,2*T,20,10);cx.fillStyle='#5a5a4a';cx.fillRect(s.x-12,2*T+8,24,4);
       if(!s.fall){const g=s.grow||0;cx.fillStyle=c1;cx.beginPath();cx.ellipse(s.x,2*T+14+g*4,3+g*5,3+g*7,0,0,6.29);cx.fill();}else{cx.fillStyle=c1;cx.beginPath();cx.moveTo(s.x,s.y-14);cx.quadraticCurveTo(s.x+9,s.y,s.x,s.y+8);cx.quadraticCurveTo(s.x-9,s.y,s.x,s.y-14);cx.fill();cx.fillStyle='rgba(255,255,255,.3)';cx.fillRect(s.x-3,s.y-4,2,4);}continue;}
     if(s.k==='swing'){if(!vis(s.x-s.len,2*s.len))continue;cx.strokeStyle='#4a4a40';cx.lineWidth=4;cx.setLineDash([6,4]);cx.beginPath();cx.moveTo(s.x,2*T);cx.lineTo(s.bx2,s.by2);cx.stroke();cx.setLineDash([]);
@@ -2565,9 +2584,8 @@ CREA.poseidon=(X,G,hy,t,ph,open,tele,A)=>{const S=110,bob=Math.sin(t*1.6)*10,x=X
   // the cube: blue, a little glassy, with a gold crown and a beard of foam
   glowAt(x+S/2,y+S/2,S*1.4,'120,220,255',.22);cx.fillStyle=LG(x,y,x,y+S,'#5fc8ff','#2a7ad0','#1a4a9a');cx.fillRect(x,y,S,S);cx.fillStyle='rgba(255,255,255,.18)';cx.fillRect(x+8,y+8,S*.35,10);
   cx.fillStyle='#e8c050';cx.beginPath();cx.moveTo(x+10,y);for(let k=0;k<5;k++){cx.lineTo(x+10+k*22+11,y-26-(k===2?10:0));cx.lineTo(x+10+k*22+22,y);}cx.closePath();cx.fill();cx.fillStyle='#7fe0d0';cx.beginPath();cx.arc(x+S/2,y-14,5,0,6.29);cx.fill();
-  cx.fillStyle='rgba(240,250,255,.92)';for(let k=0;k<7;k++){cx.beginPath();cx.arc(x+14+k*14,y+S-6+Math.sin(t*3+k)*2,11,0,6.29);cx.fill();}
-  const brow=A.a?6:0;slitEye(x+S*.32,y+S*.42,11,'#e8fbff','160,240,255',t,0);slitEye(x+S*.68,y+S*.42,11,'#e8fbff','160,240,255',t,0);
-  cx.strokeStyle='#0a2a5a';cx.lineWidth=5;cx.beginPath();cx.moveTo(x+S*.18,y+S*.24+brow);cx.lineTo(x+S*.44,y+S*.3);cx.moveTo(x+S*.82,y+S*.24+brow);cx.lineTo(x+S*.56,y+S*.3);cx.stroke();
+  // no face at all: light moves inside the cube instead, brightest when he's about to strike
+  const lit=A.a?.35+.4*A.w:.18+.06*Math.sin(t*2);cx.fillStyle=`rgba(200,245,255,${lit})`;cx.fillRect(x+S*.2,y+S*.3,S*.6,S*.5);
   wall.mouth=[x+S*.85+thr+200,y+S*.2];};
 // ================= SIGNATURE BOSS ATTACKS v0.22 =================
 // Each boss gets moves that play differently, not just new art on the shared slam/barrage/wave set:
