@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<title>Gravity Cubed</title><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><meta name="apple-mobile-web-app-title" content="Gravity Cubed"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#14121c">
+<title>Gravity Cubed</title><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><meta name="apple-mobile-web-app-title" content="Gravity Cubed"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#14121c">
 <style>
 html,body{margin:0;height:100%;background:#0b0d12;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;font-family:Georgia,'Times New Roman',serif;color:#eef1f7}
 canvas#c{display:block;position:fixed;inset:0;width:100%;height:100%}
@@ -627,6 +627,23 @@ SEG.squeeze={w:()=>28,
   bot(s,rx,E){const P=E.P;E.r(1);s.cd=(s.cd||0)-DT;if(!P.ground||s.cd>0)return;
     const near=E.seg.haz.some(l=>l.on!==false&&l.x+l.r>P.x-10&&l.x-l.r-(P.x+30)<170);const past=!E.seg.haz.some(l=>l.on!==false&&l.x+l.r>P.x-30&&l.x-l.r-(P.x+30)<260);
     if(P.g>0&&near){E.flip();s.cd=.45;}else if(P.g<0&&((past&&rx>4&&rx<16)||rx>=25.4)){E.flip();s.cd=.45;}}};// stay up past where the boulders start
+// ---- the Beach: the tide ----
+// sandbars: at low tide the holes are too wide to jump; wait for the water and swim over
+SEG.sandbars={w:()=>25,
+  b(B,x,p,f){f(x+6,13,x+10,15,0);f(x+15,13,x+19,15,0);B.tide(x,x+24,{per:p.per||8,ph:p.ph||0});B.mote(x+8,10.2);B.mote(x+17,10.2);B.cp(x);},
+  bot(s,rx,E){const P=E.P,z=E.seg.tides[0];if(!s.go){E.r(rx<4?1:0);const left=z.st===1?(z.per-1.4)-z.tt+.6:z.st===2?(z.per-1.4)-z.tt+.6:0;if(rx>=3.8&&(z.st===1&&z.lvl<12.2*T||z.st===2&&left>2.6))s.go=1;return;}
+    E.r(1);if(z.w.h>0&&P.y+P.h>z.w.y)swimTo(E,z.lvl+10);}};
+// urchin flats: jump the urchins at low tide, or swim over them when the water is in
+SEG.urchins={w:()=>26,
+  b(B,x,p,f){[6,13,20].forEach(a=>f(x+a,12,x+a+2,12,2));B.tide(x,x+25,{per:p.per||8,ph:p.ph||0,hi:9.6*T});[7,14,21].forEach(a=>B.mote(x+a,9.6));B.cp(x);},
+  bot(s,rx,E){const P=E.P,z=E.seg.tides[0];E.r(1);if(z.w.h>0&&z.lvl<11*T&&P.y+P.h>z.w.y-4){swimTo(E,z.lvl+14);const next=[6,13,20].find(a=>rx<a+2.6);if(z.st===3&&next!==undefined&&rx>next-2.4&&rx<next-.8)E.r(0);return;}// swim over while it's in; hold back while it goes out
+    const shallow=z.w.h>0&&z.lvl>=11*T;const next=[6,13,20].find(a=>rx<a+2.5);if(shallow&&next!==undefined&&rx>next-2.6&&rx<next-1.2){E.r(0);return;}// half-tide: wait at the edge
+    if(P.ground&&[6,13,20].some(a=>rx>=a-1.3&&rx<a-.7))E.jump();}};
+// the wreck: run through the lower deck of a wrecked ship. Barrels, a broken plank over the water, gold, a chest.
+SEG.wreck={w:()=>38,
+  b(B,x,p,f){f(x+3,2,x+34,5,1);f(x+10,12,x+10,12,1);f(x+15,13,x+17,15,0);f(x+24,12,x+24,12,1);f(x+28,12,x+28,12,2);
+    for(let i=0;i<12;i++)B.mote(x+5+i*2.4,i%2?10.6:8.8);B.chest(x+32.5,11.4,'wreck');B.setp('wreck',x+3,32);B.cp(x);},
+  bot(s,rx,E){const P=E.P;E.r(1);if(P.g<0&&P.ground)E.flip();if(P.ground&&[[8.7,9.3],[13.9,14.5],[22.7,23.3],[26.9,27.4]].some(([a,b])=>rx>=a&&rx<b))E.jump();}};
 SEG.bossrun={w:p=>p.n,
   b(B,x,p,f){(p.pits||[]).forEach(a=>p.lava?f(x+a,13,x+a+1,13,5):f(x+a,13,x+a+1,15,0));if(p.water){B.water(x,x+p.n-1);B.strikeZone(x+1,x+p.n-2,1);}else B.strikeZone(x,x+p.n-2,0,(p.pits||[]).map(q=>x+q));for(let i=3;i<p.n-1;i+=4)B.mote(x+i+.5,(i/4)%2?2.4:12.5);},
   bot(s,rx,E,p){const P=E.P;E.r(1);const ks=E.L.strikes;
@@ -713,12 +730,12 @@ const LEVELS=[
   {name:'Blight', theme:4,wall:240,segs:[['bob',{k:'dark'}],['treefall',{}],['bossrun',{n:28,pits:[7,16,22]}],['treefall',{}],['core',{}]]},
   {name:'Mulch', theme:4,wall:246,segs:[['bob',{k:'slow'}],['treefall',{}],['bossrun',{n:30,pits:[8,15,23]}],['core',{}],['exit',{}]]}]},
  {id:'beach',area:6,name:'The Beach',theme:5,parts:[
-  {name:'Shoreline',segs:[['start',{say:75}],['run',{n:8,npc:'gull'}],['crabs',{n:2,say:76}],['gap',{}],['waves',{say:77}],['spikes',{}],['crabs',{n:3}],['run',{n:3}]]},
-  {name:'Tidepools',segs:[['clams',{say:93}],['tidepool',{}],['crabs',{n:2}],['waves',{}],['movplat',{antenna:1,say:94}],['tidepool',{}],['crabs',{n:2}],['run',{n:3}]]},
-  {name:'The Pier',segs:[['crabs',{n:3}],['clams',{}],['waves',{}],['movplat',{}],['gap',{}],['crabs',{n:2}],['clams',{}],['crumble',{}],['exit',{}]]}]},
+  {name:'Shoreline',segs:[['start',{say:75}],['run',{n:6,npc:'gull'}],['crabs',{n:2,say:76}],['sandbars',{say:190}],['run',{n:3}],['crabs',{n:2}],['sandbars',{ph:3}],['run',{n:3}]]},
+  {name:'Tidepools',segs:[['urchins',{say:191}],['tidepool',{}],['clams',{say:93}],['urchins',{ph:4}],['sandbars',{ph:1.5}],['tidepool',{}],['run',{n:3}]]},
+  {name:'The Pier',segs:[['waves',{say:77}],['ropebridge',{n:10}],['waves',{}],['ropebridge',{n:12}],['run',{n:3}],['wreck',{say:192}],['run',{n:4}],['exit',{}]]}]},
  {id:'tide',area:6,boss:1,pursuer:'tide',name:'The King Crab',theme:5,fx:'flood',fmt:'The tide comes in: sand, then quicksand, then open water',parts:[
-  {name:'Surge', theme:5,wall:214,segs:[['start',{say:79}],['bob',{k:'belt'}],['bossrun',{n:24,pits:[8,16]}],['quicksand',{}],['core',{}]]},
-  {name:'Swell', theme:5,wall:220,segs:[['bob',{k:'slow'}],['quicksand',{}],['bossrun',{n:16,pits:[7]}],['quicksand',{}],['core',{}]]},
+  {name:'Surge', theme:5,wall:214,segs:[['start',{say:79}],['crabs',{n:2}],['bossrun',{n:24,pits:[8,16]}],['quicksand',{}],['core',{}]]},
+  {name:'Swell', theme:5,wall:220,segs:[['tidepool',{}],['quicksand',{}],['bossrun',{n:16,pits:[7]}],['quicksand',{}],['core',{}]]},
   {name:'Breaker', theme:5,wall:192,segs:[['bossrun',{n:22,water:1}],['bob',{k:'wcur'}],['bossrun',{n:18,water:1}],['waves',{}],['core',{water:1}],['exit',{}]]}]},
  {id:'water',area:7,name:'Hanging Water',theme:2,parts:[
   {name:'The Shallows',segs:[['start',{say:30}],['run',{n:3}],['wcalm',{n:12,float:1}],['wjelly',{say:31}],['wcalm',{n:5}],['wtunnel',{bubble:1}],['jets',{n:3,say:34}],['wcalm',{n:3}],['wdown',{say:32}],['wcalm',{n:6}],['jets',{n:4}],['wjelly',{}],['wcalm',{n:3}],['run',{n:3}]]},
@@ -833,6 +850,7 @@ const SAY={
  160:"The floor had been waiting a long time to give up.",161:"Something gurgled in the drains. Then it came up.",162:"Nobody had told the cranes the shift was over.",163:"The flood never went down here. The ceiling was the only dry place left, and not all of it.",
  170:"The bridge had held a long time. It was tired of holding.",171:"Ledges, and a long way down between them.",172:"Every sound came back twice. Some of it had wings.",173:"The walls leaned in. The stones kept coming anyway.",
  180:"The trees here were older than the walls. You had to go over them.",181:"Something dropped from very high up.",182:"Inside, the tree had gone soft.",183:"Something in the dark had noticed. Keep moving.",
+ 190:"The sea came and went. You could only cross when it came.",191:"At low tide the urchins were in the open. At high tide, the sea covered them.",192:"At the end of the pier lay a ship that had stopped sailing a long time ago. Something still glittered inside.",
  25:"Pollen rose from the pit in warm columns. The cube let it carry it.",26:"The mushrooms had opinions about gravity. Strong ones.",
  34:"Somewhere below, the water exhaled.",43:"Wheels of fire, turning slowly, as if they had all the time in the world.",44:"Even the forge had pistons. Everything here was built to keep working.",
  60:"The factory's biggest machine woke up, stood on four legs, and opened its jaws.",61:"The meadow grew back — all at once, and angry about it.",
@@ -847,7 +865,7 @@ function buildLevel(li){
   const zone=new Uint8Array(W).fill(def.theme);
   const f=(x0,y0,x1,y1,v)=>{for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++)if(x>=0&&x<W&&y>=-UP&&y<H)G[y][x]=v};
   const SURF=[];for(let y=0;y<H;y++)SURF.push(new Uint8Array(W));
-  const Lv={li,id:def.id,name:def.name,rush:!!def.rush,surv:!!def.surv,boss:!!def.boss,final:!!def.final,area:def.area,W,G,zone,SURF,words:[],rain:[],gates:[],arenas:[],rainT:0,strikeZones:[],strikes:[],thorns:[],sparks:[],plats:[],crumbles:[],haz:[],vents:[],pads:[],water:[],curr:[],glines:[],motes:[],npcs:[],secrets:{},cps:[],narr:[],parts:[],segs:[],exit:null,bench:null,pip:null,warm:[],cores:[],fish:[],lifts:[],pursuer:def.pursuer||null,fx:def.fx||null,darkT:0,dying:null,darkZones:[],glows:[],trees:[],setp:[],lessons:[],winds:[],surges:[],stalks:[],pools:[],towers:[],chests:[],runner:null,stations:[],keeper:null,stall:!!def.stall,custom:!!def.custom};
+  const Lv={li,id:def.id,name:def.name,rush:!!def.rush,surv:!!def.surv,boss:!!def.boss,final:!!def.final,area:def.area,W,G,zone,SURF,words:[],rain:[],gates:[],arenas:[],rainT:0,strikeZones:[],strikes:[],thorns:[],sparks:[],plats:[],crumbles:[],haz:[],vents:[],pads:[],water:[],curr:[],glines:[],motes:[],npcs:[],secrets:{},cps:[],narr:[],parts:[],segs:[],exit:null,bench:null,pip:null,warm:[],cores:[],fish:[],lifts:[],pursuer:def.pursuer||null,fx:def.fx||null,darkT:0,dying:null,darkZones:[],glows:[],trees:[],setp:[],lessons:[],winds:[],surges:[],stalks:[],tides:[],pools:[],towers:[],chests:[],runner:null,stations:[],keeper:null,stall:!!def.stall,custom:!!def.custom};
   f(0,0,W-1,1,1);f(0,13,W-1,15,1);f(0,0,0,15,1);f(W-1,0,W-1,15,1);
   let cur=null;
   const B={mir:0,fill:f,
@@ -861,6 +879,7 @@ function buildLevel(li){
     spark(x0,x1,per,ph){const S={x0:x0*T,x1:x1*T,per,ph,live:'F',warn:false,next:'C',tt:0};Lv.sparks.push(S);cur.spark=S;},
     crumble(x,y,w,hot,label,fast,rope){const c={x:x*T,y:y*T,w:w*T,h:20,crumble:true,hot:!!hot,st:0,t:0,dx:0,dy:0,label,fast:!!fast,rope:!!rope};Lv.crumbles.push(c);cur.crumbles.push(c);},
     haz(o){const s=Object.assign({k:'saw',r:18,on:true},o);s.x*=T;if(s.k==='swing'){s.len*=T;s.r=s.r||24;}if(s.k==='bat'){s.ax*=T;s.bx*=T;s.y0*=T;s.r=13;}if(s.k==='drip')s.r=9;if(s.k==='jelly')s.r=16;if(s.k==='fire')s.r=13;if(s.k==='piston'){s.w*=T;s.bot=120;s.st=0;}if(s.k==='crab'||s.k==='tram'){s.ax*=T;s.bx*=T;s.dir=1;}if(s.k==='spider')s.r=15;if(s.k==='log'){s.ax*=T;s.bx*=T;s.r=s.big?24:16;}if(s.k==='tree'){s.st=0;s.y=2*T;s.vy=0;s.t=0;}if(s.k==='icicle'){s.st=0;s.t=0;s.y=2*T+6;s.vy=0;}if(s.k==='bar'){s.ang=s.ph;s.r=12;}s.y=s.ay;Lv.haz.push(s);cur.haz.push(s);},
+    tide(x0,x1,o){const w={x:x0*T,y:16*T,w:(x1-x0+1)*T,h:0,tide:1};Lv.water.push(w);const z=Object.assign({w,lo:14*T,hi:9.2*T,per:8,ph:0,lvl:14*T,st:0,tt:0},o||{});Lv.tides.push(z);cur.tides.push(z);},
     stalk(x0,x1,sp){Lv.stalks.push({x0:x0*T,x1:x1*T,sp,on:false,x:0});},
     surge(x0,x1,o){const z=Object.assign({x0:x0*T,x1:x1*T,lo:13*T+4,hi:8*T,per:6,up:1.8,ph:0,lvl:13*T+4,st:0,tt:0,still:0},o||{});if(z.still)z.lvl=z.hi;Lv.surges.push(z);cur.surges.push(z);},
     wind(x0,x1,o){const z=Object.assign({x0:x0*T,x1:x1*T,base:0,gust:0,per:3,on:1.2,ph:0,shelter:0,st:0,tt:0,now:0},o||{});Lv.winds.push(z);cur.winds.push(z);},
@@ -894,7 +913,7 @@ function buildLevel(li){
     exit(x){Lv.exit={x:x*T,y:13*T-56,w:36,h:56};}};
   let x=1;
   def.parts.forEach((pt,pi)=>{Lv.parts.push({x0:x,name:pt.name,wall:pt.wall||0,pursuer:pt.pursuer});const th=pt.theme!==undefined?pt.theme:def.theme;
-    pt.segs.forEach(([t,p],si)=>{const w=SEG[t].w(p);cur={t,p,x0:x,w,plats:[],crumbles:[],haz:[],vents:[],winds:[],surges:[],curr:[],pads:[],arena:null,spark:null,part:pi};Lv.segs.push(cur);
+    pt.segs.forEach(([t,p],si)=>{const w=SEG[t].w(p);cur={t,p,x0:x,w,plats:[],crumbles:[],haz:[],vents:[],winds:[],surges:[],tides:[],curr:[],pads:[],arena:null,spark:null,part:pi};Lv.segs.push(cur);
       for(let i=x;i<x+w&&i<W;i++)zone[i]=th;
       if(si===0&&pi>0&&!Lv.boss)B.cp(x);
       if(si===0&&pi===0)B.cp(x+(p.cape?8:2),true);
@@ -906,7 +925,7 @@ function buildLevel(li){
       x+=w;});});
   for(let i=x;i<W;i++)zone[i]=zone[x-1]||def.theme;
   // merge adjacent water rects
-  Lv.water.sort((a,b)=>a.x-b.x);const mw=[];for(const w of Lv.water){const l=mw[mw.length-1];if(l&&Math.abs(l.x+l.w-w.x)<1)l.w+=w.w;else mw.push(Object.assign({},w));}Lv.water=mw;
+  Lv.water.sort((a,b)=>a.x-b.x);const mw=[];for(const w of Lv.water){if(w.tide){mw.push(w);continue;}/* tides move, so they keep their own rectangle */const l=mw[mw.length-1];if(l&&!l.tide&&Math.abs(l.x+l.w-w.x)<1)l.w+=w.w;else mw.push(Object.assign({},w));}Lv.water=mw;
   Lv.cps.sort((a,b)=>a-b);
   // render caches
   Lv.runs=[];Lv.edges=[];Lv.fakes=[];Lv.lavas=[];
@@ -1094,6 +1113,10 @@ function stepSurges(L){for(const z of L.surges){if(z.still){z.lvl=z.hi;z.st=2;co
   let k=0;if(t>=u0&&t<u0+1)k=t-u0;else if(t>=u0+1&&t<z.per-1)k=1;else if(t>=z.per-1)k=z.per-t;z.st=t<w0?0:t<u0?1:2;z.lvl=z.lo+(z.hi-z.lo)*k;
   if(z.st===1&&z.pst===0&&P.x>z.x0-6*T&&P.x<z.x1)tone(70,40,.4,'sine',.03);z.pst=z.st;
   }for(const z of L.surges){const cx2=P.x+P.w/2;if(!P.dead&&cx2>z.x0&&cx2<z.x1&&P.y+P.h-4>z.lvl)die('lava');}}
+// tide cycle: low (holes are holes), rising 1.4s, high (swim over them), falling 1.4s
+function stepTides(L){for(const z of L.tides){const t=((clock+z.ph)%z.per+z.per)%z.per;z.tt=t;const lowE=z.per*.38,upE=lowE+1.4,hiE=z.per-1.4;let k;
+  if(t<lowE){k=0;z.st=0;}else if(t<upE){k=(t-lowE)/1.4;z.st=1;}else if(t<hiE){k=1;z.st=2;}else{k=(z.per-t)/1.4;z.st=3;}
+  k=k*k*(3-2*k);z.lvl=z.lo+(z.hi-z.lo)*k;z.w.y=z.lvl;z.w.h=z.lvl<13.6*T?16*T-z.lvl:0;if(z.st===1&&z.pst===0&&P.x>z.w.x-8*T&&P.x<z.w.x+z.w.w)tone(110,160,.9,'sine',.03);z.pst=z.st;}}
 function stepStalks(L,dt){for(const s of L.stalks){const inZ=P.x>=s.x0&&P.x<s.x1;if(!inZ){s.on=false;continue;}
   if(!s.on){s.on=true;s.x=P.x-12*T;}s.x+=s.sp*dt;if(P.x-s.x>15*T)s.x=P.x-15*T;// it never falls far behind
   if(!P.dead&&P.x<s.x+18)die('stalker');}}
@@ -1184,7 +1207,7 @@ function stepKeeper(L,dt){const k=L.keeper;k.t-=dt;k.sayT-=dt;if(Math.abs(P.x-k.
   if(P.x<k.door&&!P.dead&&UI.leaveStall)UI.leaveStall();}
 function keeperBuy(){const L=G_;if(L&&L.keeper){keepSay(L.keeper,KEEP_BUY[Math.floor(Math.random()*KEEP_BUY.length)],3);L.keeper.t=5;}}
 function partAt(x){let i=0;for(let k=0;k<G_.parts.length;k++)if(x>=G_.parts[k].x0*T)i=k;return i;}
-function step(dt){dt*=WKTS;if(G_&&G_.winds&&G_.winds.length)stepWinds(G_);if(G_&&G_.surges&&G_.surges.length)stepSurges(G_);if(G_&&G_.stalks&&G_.stalks.length)stepStalks(G_,dt);
+function step(dt){dt*=WKTS;if(G_&&G_.winds&&G_.winds.length)stepWinds(G_);if(G_&&G_.surges&&G_.surges.length)stepSurges(G_);if(G_&&G_.stalks&&G_.stalks.length)stepStalks(G_,dt);if(G_&&G_.tides&&G_.tides.length)stepTides(G_);
   clock+=dt;const L=G_;if(L.surv)survStep(L,dt);
   for(const p of L.plats){if(p.sink){const o=p.y;if(P.gplat===p&&!P.dead)p.y+=55*dt;else p.y=Math.max(p.y0,p.y-35*dt);p.dy=p.y-o;p.dx=0;continue;}const o=p.axis==='y'?p.y:p.x,a=p.axis==='y'?p.ay:p.ax,b=p.axis==='y'?p.by:p.bx;if(p.hold>0){p.hold-=dt;p.dx=0;p.dy=0;continue;}let n=o+p.dir*p.sp*dt;
     if(n>b){n=b;p.dir=-1;if(p.wait)p.hold=p.wait;}if(n<a){n=a;p.dir=1;if(p.wait)p.hold=p.wait*.6;}if(p.axis==='y'){p.y=n;p.dy=n-o;p.dx=0;}else{p.x=n;p.dx=n-o;p.dy=0;}}
@@ -1686,6 +1709,8 @@ function draw(rdt){const L=G_;
     if(!(P.inv>0&&!window.__noblink&&Math.floor(t*20)%2))drawCube(cx,P.x+P.w/2,P.y+P.h/2,P.rot,P.sx,P.sy,P.face,o,t,Math.abs(P.vx));
     if(P.shell){cx.strokeStyle=`rgba(191,230,255,${.35+.15*Math.sin(t*4)})`;cx.lineWidth=1.5;cx.strokeRect(P.x-4,P.y-4,P.w+8,P.h+8);}
     if(idleT>.6&&!L.foundRun.has('ghost')){for(let i=0;i<3;i++){const on=idleT>1+i*1;cx.fillStyle=`rgba(255,244,220,${on?.8:.15})`;cx.fillRect(P.x+5+i*8,P.y-14,4,4);}}}
+  for(const w of L.water){if(!w.tide||w.h<=0||!vis(w.x,w.w))continue;// the tide's surface: a bright moving edge, so you can see it coming
+    cx.strokeStyle='rgba(235,250,255,.8)';cx.lineWidth=3;cx.beginPath();for(let x=Math.max(w.x,cam-20);x<=Math.min(w.x+w.w,cam+VW+20);x+=12){const y=w.y+Math.sin(x*.05+clock*3)*3;x===Math.max(w.x,cam-20)?cx.moveTo(x,y):cx.lineTo(x,y);}cx.stroke();}
   for(const w of L.water){if(!vis(w.x,w.w))continue;const g6=cx.createLinearGradient(0,w.y,0,w.y+w.h);g6.addColorStop(0,'rgba(80,170,240,.22)');g6.addColorStop(1,'rgba(30,90,170,.34)');cx.fillStyle=g6;cx.fillRect(Math.max(w.x,wx),w.y,w.x+w.w-Math.max(w.x,wx),w.h);
     cx.strokeStyle='rgba(190,230,255,.35)';cx.lineWidth=2;for(const ex of [w.x,w.x+w.w]){if(ex<wx)continue;cx.beginPath();for(let yy=w.y;yy<=w.y+w.h;yy+=10)cx.lineTo(ex+Math.sin(t*2+yy*.05)*3,yy);cx.stroke();}}
   for(const c of L.curr){if(!vis(c.x,c.w))continue;if(c.per){drawTimedCurr(c,t);continue;}cx.strokeStyle='rgba(220,245,255,.28)';cx.lineWidth=1.5;cx.beginPath();
@@ -2811,7 +2836,29 @@ function spGear(x,y,r,n,a,col,hole){cx.save();cx.translate(x,y);cx.rotate(a);cx.
   cx.strokeStyle='rgba(0,0,0,.3)';cx.lineWidth=r*.08;for(let i=0;i<4;i++){const a0=i/4*6.283+.4;cx.beginPath();cx.moveTo(Math.cos(a0)*r*.32,Math.sin(a0)*r*.32);cx.lineTo(Math.cos(a0)*r*.7,Math.sin(a0)*r*.7);cx.stroke();}cx.restore();}
 function drawSetp(L,t){
   for(const S of L.setp){if(S.x+S.w<cam-300||S.x>cam+VW+300)continue;const x=S.x,w=S.w,F=13*T;
-    if(S.k==='machine')spMachine(x,w,t);else if(S.k==='abyss')spAbyss(x,w,t);else if(S.k==='camp')spCamp(x,w,t);else if(S.k==='darkwood')spDark(x,w,t);else if(ART[S.k])ART[S.k](S,t);}}
+    if(S.k==='machine')spMachine(x,w,t);else if(S.k==='abyss')spAbyss(x,w,t);else if(S.k==='camp')spCamp(x,w,t);else if(S.k==='darkwood')spDark(x,w,t);else if(S.k==='wreck')spWreck(S,t);else if(ART[S.k])ART[S.k](S,t);}}
+
+// the wrecked ship: you run through its lower deck. Roof and crates are real tiles; this is the hull around them.
+function spWreck(S,t){const x=S.x,w=S.w,F=13*T,top=6*T;
+  const g=cx.createLinearGradient(0,top,0,F);g.addColorStop(0,'#2a1c12');g.addColorStop(1,'#3a2818');cx.fillStyle=g;cx.fillRect(x,top,w,F-top);
+  cx.strokeStyle='rgba(0,0,0,.35)';cx.lineWidth=2;cx.beginPath();for(let y=top+16;y<F;y+=22){cx.moveTo(x,y);cx.lineTo(x+w,y);}cx.stroke();
+  // ribs of the hull, bending in toward the keel
+  cx.strokeStyle='#1a110a';cx.lineWidth=10;cx.beginPath();for(let rx=x+40;rx<x+w;rx+=3*T){cx.moveTo(rx,top);cx.quadraticCurveTo(rx+14,(top+F)/2,rx,F);}cx.stroke();
+  // portholes with the sea behind them
+  for(let k=0;k<5;k++){const px=x+2.5*T+k*6.2*T,py=top+58;cx.fillStyle='#5a4226';cx.beginPath();cx.arc(px,py,17,0,6.29);cx.fill();cx.fillStyle=`rgba(120,190,220,${.55+.1*Math.sin(t+k)})`;cx.beginPath();cx.arc(px,py,12,0,6.29);cx.fill();
+    cx.fillStyle='rgba(120,190,220,.08)';cx.beginPath();cx.moveTo(px-10,py);cx.lineTo(px+10,py);cx.lineTo(px+40,F);cx.lineTo(px-20,F);cx.fill();}
+  // swinging lanterns
+  for(let k=0;k<3;k++){const lx=x+6*T+k*10*T,sw=Math.sin(t*1.3+k)*.18;cx.save();cx.translate(lx,top);cx.rotate(sw);cx.strokeStyle='#1a110a';cx.lineWidth=2;cx.beginPath();cx.moveTo(0,0);cx.lineTo(0,34);cx.stroke();
+    cx.fillStyle='#3a3026';cx.fillRect(-7,34,14,18);cx.fillStyle=`rgba(255,200,110,${.8+.15*Math.sin(t*7+k)})`;cx.fillRect(-5,37,10,12);cx.restore();
+    const gg=cx.createRadialGradient(lx,top+44,0,lx,top+44,90);gg.addColorStop(0,'rgba(255,190,100,.22)');gg.addColorStop(1,'rgba(255,190,100,0)');cx.fillStyle=gg;cx.fillRect(lx-90,top-46,180,180);}
+  // a cannon under the first and last porthole
+  for(const cxp of [x+2.5*T,x+27.3*T]){cx.fillStyle='#1c1e22';cx.fillRect(cxp-26,F-34,44,14);cx.beginPath();cx.arc(cxp+18,F-27,8,0,6.29);cx.fill();cx.fillStyle='#4a3420';cx.fillRect(cxp-30,F-22,40,12);cx.fillStyle='#2a1c12';cx.beginPath();cx.arc(cxp-20,F-8,8,0,6.29);cx.arc(cxp+2,F-8,8,0,6.29);cx.fill();}
+  // the two crates are barrels here
+  for(const bx of [x+7*T,x+21*T]){cx.fillStyle='#6a4a2a';cx.beginPath();cx.ellipse(bx+20,F-T+20,20,22,0,0,6.29);cx.fill();cx.fillStyle='#3a2a1a';cx.fillRect(bx+2,F-T+8,36,4);cx.fillRect(bx+2,F-T+28,36,4);}
+  // the hole in the hull at the far end, daylight coming in
+  const hx=x+w-T;cx.fillStyle='rgba(200,230,240,.35)';cx.beginPath();cx.moveTo(hx,top);cx.lineTo(hx+T,top);cx.lineTo(hx+T,F);cx.lineTo(hx+6,F);cx.lineTo(hx+14,F-50);cx.lineTo(hx-4,F-120);cx.fill();
+  // gold spilled on the boards by the chest
+  for(let i=0;i<14;i++){const gx=x+26*T+((i*37)%110),gy=F-3-((i*13)%5)*3,sp=Math.sin(t*3+i*1.7)>.85;cx.fillStyle=sp?'#fff4b0':'#e8b030';cx.beginPath();cx.ellipse(gx,gy,5,3,0,0,6.29);cx.fill();}}
 function drawSetPost(L,t){
   for(const S of L.setp){if(S.x+S.w<cam-300||S.x>cam+VW+300)continue;const x=S.x,w=S.w;
     if(S.k==='darkwood'||S.k==='deepdark'){// pairs of eyes in the dark that blink and follow you
@@ -2887,16 +2934,90 @@ function bkArt(k){return (a,b,x0,x1,t)=>{const span=22*T;cx.save();cx.globalAlph
   try{for(let i=Math.floor((a-x0-span)/span);x0+i*span<b+40;i++){const S={x:x0+i*span,w:span,l:'bk',k};if(S.x+span<x0||S.x>x1)continue;
     if(k==='darkwood')spDark(S.x,S.w,t);else if(ART[k])ART[k](S,t);}}finally{BKMODE=false;cx.restore();}};}
 function bkFor(L,pt){const key=L.id+':'+pt.name;if(BACKS[key])return BACKS[key];const q=typeof PIECES!=='undefined'&&PIECES[key];if(!q)return null;return BACKS[key]=bkArt(q[1]);}
-function drawSetBack(L,t){drawThresholds(L,t,0);const n=L.parts.length;for(let i=0;i<n;i++){const pt=L.parts[i],f=bkFor(L,pt);if(!f)continue;
-  const x0=pt.x0*T,x1=(i+1<n?L.parts[i+1].x0:L.W)*T,a=Math.max(x0,cam-60),b=Math.min(x1,cam+VW+60);if(a>=b)continue;
-  cx.save();cx.beginPath();cx.rect(x0,-UP*T,x1-x0,(H+UP)*T);cx.clip();
-  // depth: scenery drifts past slower than the world (the canyon and the sunny meadow do their own layering)
-  const own=f.ownPar;
-  if(!own&&!LOWQ){// far: the same place, smaller and hazier, drifting past at about half speed
-    const fs=.6,shF=(cam-x0)*.55,F=13*T;cx.save();cx.translate(shF,F);cx.scale(fs,fs);cx.translate(0,-F);cx.globalAlpha=.5;
-    const ax=(a-shF)/fs,bx=(b-shF)/fs+VW;f(ax,bx,x0,x1+VW*2,t);cx.restore();
-    cx.fillStyle=L.FOGC||'rgba(20,24,30,.45)';cx.fillRect(a,-UP*T,b-a,(13+UP)*T);}// haze between far and middle
-  const sh=own?0:(cam-x0)*.28;cx.translate(sh,0);f(a-sh,b-sh,x0,x1+VW,t);cx.restore();}drawThresholds(L,t,1);}
+// ---- depth. The backdrop is further away than the floor, so it drifts past slower. So that nothing back there
+// looks like it is standing on (and sliding along) the real floor, a low ground line at the floor's own depth hides
+// where the backdrop meets the ground, and a beam line hides where it meets the ceiling. Parts fade into each other.
+const GROUND={walls:'rail',crusher:'rail',decay:'rail',rust:'rail',meadow:'hedge',bramble:'hedge',forest:'hedge',rot:'hedge',
+ ravine:'rocks',condor:'rocks',mountain:'snow',boss:'snow',caves:'rocks',centi:'rocks',beach:'dune',tide:'dune',water:'reef',undertow:'reef',
+ fire:'ash',magma:'ash',town:'fence',blackout:'fence',citadel:'stone',trader:'stone'};
+const GCOL={rail:['#0d0f12','#1c2026'],hedge:['#0a1408','#16261a'],rocks:['#140e0c','#231a16'],snow:['#1c2430','#c8d6e4'],dune:['#3a2e20','#6a5638'],
+ reef:['#06141c','#0e2a36'],ash:['#120806','#2a1410'],fence:['#0c0a10','#1e1a24'],stone:['#0e0c0a','#221e18']};
+function gh(n){const v=Math.sin(n*91.7)*43758.5;return v-Math.floor(v);}
+function floorClip(L,row,y0,y1,a,b){const G=L.G[row];if(!G)return false;cx.beginPath();let any=false;for(let c=Math.max(0,Math.floor(a/T));c*T<b&&c<L.W;){if(G[c]===1||G[c]===4){const s=c;while(c<L.W&&c*T<b+T&&(G[c]===1||G[c]===4))c++;cx.rect(s*T,y0,(c-s)*T,y1-y0);any=true;}else c++;}if(any)cx.clip();return any;}
+function drawGroundLine(L,a,b){const k=GROUND[L.id];if(!k)return;cx.save();if(floorClip(L,13,13*T-60,13*T,a,b))groundShape(k,a,b);cx.restore();
+  cx.save();if(floorClip(L,2,2*T,2*T+10,a,b)){cx.fillStyle=GCOL[k][0];cx.fillRect(a,2*T,b-a,10);}cx.restore();}// a beam along the ceiling, so lamps and chains back there hang from something
+function groundShape(k,a,b){const [c0,c1]=GCOL[k],F=13*T,top=2*T;
+  // along the floor: a low silhouette, 20-44px tall, always filled right down to the floor
+  cx.fillStyle=c0;cx.beginPath();cx.moveTo(a,F);
+  if(k==='rail'){cx.lineTo(a,F-30);cx.lineTo(b,F-30);cx.lineTo(b,F);cx.fill();cx.fillStyle=c1;cx.fillRect(a,F-34,b-a,5);for(let x=Math.floor(a/60)*60;x<b;x+=60)cx.fillRect(x,F-34,6,34);}
+  else if(k==='fence'){cx.lineTo(a,F-14);cx.lineTo(b,F-14);cx.lineTo(b,F);cx.fill();cx.fillStyle=c1;for(let x=Math.floor(a/18)*18;x<b;x+=18){cx.beginPath();cx.moveTo(x,F);cx.lineTo(x,F-30);cx.lineTo(x+6,F-36);cx.lineTo(x+12,F-30);cx.lineTo(x+12,F);cx.fill();}cx.fillRect(a,F-26,b-a,4);}
+  else if(k==='stone'){for(let x=Math.floor(a/48)*48;x<b+48;x+=48){const h=24+gh(x/48)*14;cx.lineTo(x,F-h);cx.lineTo(x+46,F-h);}cx.lineTo(b,F);cx.fill();cx.strokeStyle=c1;cx.lineWidth=2;cx.beginPath();for(let x=Math.floor(a/48)*48;x<b;x+=48){cx.moveTo(x+.5,F);cx.lineTo(x+.5,F-24);}cx.moveTo(a,F-12);cx.lineTo(b,F-12);cx.stroke();}
+  else{const step=k==='hedge'?22:k==='dune'?60:k==='reef'?26:34;for(let x=Math.floor(a/step)*step-step;x<b+step;x+=step){const n=x/step,h=(k==='dune'?16:22)+gh(n)*(k==='dune'?14:22);
+      if(k==='hedge'||k==='reef')cx.quadraticCurveTo(x+step*.2,F-h-8,x+step*.5,F-h);else if(k==='dune')cx.quadraticCurveTo(x+step*.5,F-h-10,x+step,F-h*.6);else{cx.lineTo(x+step*.3,F-h);cx.lineTo(x+step*.7,F-h*.75);}}
+    cx.lineTo(b,F);cx.closePath();cx.fill();
+    if(k==='snow'){cx.fillStyle=c1;cx.globalAlpha=.55;for(let x=Math.floor(a/34)*34;x<b;x+=34){const h=22+gh(x/34)*22;cx.beginPath();cx.ellipse(x+10,F-h*.92,12,4,0,0,6.29);cx.fill();}cx.globalAlpha=1;}
+    if(k==='dune'){cx.strokeStyle='#4e6a34';cx.lineWidth=2;cx.beginPath();for(let x=Math.floor(a/90)*90;x<b;x+=90){const bx=x+gh(x)*40;for(let j=-1;j<=1;j++){cx.moveTo(bx,F-10);cx.quadraticCurveTo(bx+j*4,F-22,bx+j*10,F-30);}}cx.stroke();}}
+}
+
+// ---- between levels. Every level opens on worn leftovers of the one before (a rusted gear in the meadow grass) and
+// closes on a glimpse of the next (sand creeping into the forest floor). Props only: no collision, muted colours.
+const LINKS={// id: [what is left over at the start, what shows up before the exit]
+ walls:[null,['poster','scrap']],crusher:[['poster','crate'],['scrap','puddle']],decay:[['scrap','crate'],['puddle','gear']],rust:[['puddle','gear'],['flower','grass','light']],
+ meadow:[['gear','pipe','gear'],['thorn','grass']],bramble:[['grass','flower'],['rocks','cairn']],ravine:[['grass','thorn'],['rocks','bird']],condor:[['cairn','rocks'],['sapling','sapling']],
+ forest:[['rocks','cairn'],['log','fern']],rot:[['log','fern'],['sand','shell','gull']],beach:[['log','cone','log'],['shell','sand']],tide:[['shell','anchor'],['buoy','ladder']],
+ water:[['shell','buoy','anchor'],['shell','coral']],undertow:[['coral','shell'],['steam','glow']],fire:[['coral','steam','shell'],['lavarock','glow']],magma:[['lavarock','glow'],['cobbles','signpost']],
+ town:[['lavarock','cobbles','lavarock'],['lamp','crate']],blackout:[['lamp','crate'],['snow','pine']],mountain:[['lamp','cobbles','lamp'],['snow','pine']],boss:[['snow','pine'],['mine','icicle']],
+ caves:[['snow','icicle','snow'],['crystal','mine']],centi:[['crystal','rocks'],['banner','crystal']],citadel:[['crystal','mine','crystal'],['banner']]};
+function linkSpots(L,from,to,k){const G=L.G[13],G2=L.G[12],out=[];if(!G)return out;for(let c=from;c<to&&out.length<k;c++){if(G[c]===1&&G[c+1]===1&&G[c-1]===1&&!G2[c]&&!G2[c+1]&&!G2[c-1]){out.push(c);c+=3;}}return out;}
+function drawLinks(L,t){const d=LINKS[L.id];if(!d||!L.G)return;if(!L.__lk){const ex=L.exit?Math.floor(L.exit.x/T):L.W-4;
+    const A=d[0]?linkSpots(L,3,22,d[0].length).map((c,i)=>[c,d[0][i],1]):[],B=d[1]?linkSpots(L,ex-20,ex-2,d[1].length).map((c,i)=>[c,d[1][i],0]):[];L.__lk=A.concat(B);}
+  for(const [c,k,old] of L.__lk){const x=c*T+20;if(x<cam-120||x>cam+VW+120)continue;cx.save();cx.globalAlpha=old?.85:.95;cx.translate(x,13*T);cx.scale(1.3,1.3);cx.translate(-x,-13*T);linkProp(k,x,13*T,t,old);cx.restore();}}
+function linkProp(k,x,F,t,old){const rust=old?'#6a4a32':'#7a808a';
+  if(k==='gear'){cx.fillStyle=old?'#5a3e2a':'#5a5e66';cx.beginPath();cx.arc(x,F+4,26,Math.PI,0);cx.fill();cx.fillStyle=old?'#6e4c32':'#6a6e76';for(let i=0;i<5;i++){const a=Math.PI+(i+.5)*Math.PI/5;cx.save();cx.translate(x+Math.cos(a)*26,F+4+Math.sin(a)*26);cx.rotate(a);cx.fillRect(-3,-5,9,10);cx.restore();}cx.fillStyle='#2a1c14';cx.beginPath();cx.arc(x,F+4,7,Math.PI,0);cx.fill();
+    if(old){cx.strokeStyle='#3e6a2e';cx.lineWidth=2;cx.beginPath();cx.moveTo(x-22,F);cx.quadraticCurveTo(x-10,F-34,x+6,F-22);cx.moveTo(x+14,F);cx.quadraticCurveTo(x+22,F-20,x+30,F-16);cx.stroke();}return;}
+  if(k==='pipe'){cx.fillStyle='#5a3e2a';cx.fillRect(x-30,F-16,60,16);cx.fillStyle='#3a2818';cx.beginPath();cx.ellipse(x+30,F-8,5,8,0,0,6.29);cx.fill();cx.fillStyle='#7a5434';cx.fillRect(x-10,F-18,6,18);cx.strokeStyle='#3e6a2e';cx.lineWidth=2;cx.beginPath();cx.moveTo(x-30,F-10);cx.bezierCurveTo(x-14,F-30,x+4,F-4,x+22,F-22);cx.stroke();return;}
+  if(k==='poster'){cx.fillStyle='#2a2e35';cx.fillRect(x-2,F-74,4,74);cx.fillStyle=old?'#8a7a5a':'#c8b070';cx.beginPath();cx.moveTo(x-18,F-72);cx.lineTo(x+18,F-72);cx.lineTo(x+18,F-50);cx.lineTo(x+6,F-44);cx.lineTo(x-18,F-46);cx.fill();cx.fillStyle='#3a4a8a';cx.fillRect(x-10,F-66,12,12);return;}
+  if(k==='crate'){cx.fillStyle=old?'#5a4430':'#7a5a38';cx.fillRect(x-18,F-30,36,30);cx.strokeStyle='#3a2a1a';cx.lineWidth=2;cx.strokeRect(x-17,F-29,34,28);cx.beginPath();cx.moveTo(x-17,F-29);cx.lineTo(x+17,F-1);cx.stroke();if(old){cx.fillStyle='#2a1c12';cx.beginPath();cx.moveTo(x+6,F-30);cx.lineTo(x+18,F-30);cx.lineTo(x+18,F-18);cx.fill();}return;}
+  if(k==='scrap'){const C=['#3a3e44','#4a4238','#33363c'];for(let r=0;r<2;r++)for(let c=0;c<2-r;c++){cx.fillStyle=C[(r+c)%3];cx.fillRect(x-24+c*26+r*13,F-20-r*20,24,19);}return;}
+  if(k==='puddle'){cx.fillStyle=old?'rgba(80,70,40,.6)':'rgba(120,150,60,.55)';cx.beginPath();cx.ellipse(x,F-2,34,5,0,0,6.29);cx.fill();cx.fillStyle='rgba(255,255,255,.15)';cx.fillRect(x-14,F-4,10,2);return;}
+  if(k==='grass'||k==='fern'||k==='thorn'){cx.strokeStyle=k==='thorn'?'#5a4a26':k==='fern'?'#2e5a26':(old?'#6a7a3a':'#4e8a3a');cx.lineWidth=k==='thorn'?3:2;cx.beginPath();for(let i=-3;i<=3;i++){const h=14+((i*7+9)%10)+(old?-4:0),sw=Math.sin(t*1.4+i)*2;cx.moveTo(x+i*5,F);cx.quadraticCurveTo(x+i*6,F-h*.6,x+i*8+sw,F-h);}cx.stroke();return;}
+  if(k==='flower'){cx.strokeStyle='#4e8a3a';cx.lineWidth=2;cx.beginPath();cx.moveTo(x,F);cx.quadraticCurveTo(x+4,F-14,x+2,F-26);cx.stroke();const c=old?'#c8b0a0':'#ffd84a';cx.fillStyle=c;for(let i=0;i<5;i++){const a=i/5*6.283+t*.3;cx.beginPath();cx.ellipse(x+2+Math.cos(a)*5,F-26+Math.sin(a)*5,4,3,a,0,6.29);cx.fill();}cx.fillStyle='#8a5a2a';cx.beginPath();cx.arc(x+2,F-26,3,0,6.29);cx.fill();return;}
+  if(k==='light'){const g=cx.createLinearGradient(x,F-10*T,x+60,F);g.addColorStop(0,'rgba(255,240,180,0)');g.addColorStop(1,'rgba(255,240,180,.22)');cx.fillStyle=g;cx.beginPath();cx.moveTo(x-20,F-11*T);cx.lineTo(x+20,F-11*T);cx.lineTo(x+70,F);cx.lineTo(x-30,F);cx.fill();return;}
+  if(k==='rocks'||k==='cairn'||k==='lavarock'){const col=k==='lavarock'?['#2a2220','#3a2e2a']:['#6a6058','#7e7268'];if(k==='cairn'){for(let i=0;i<4;i++){cx.fillStyle=col[i%2];cx.beginPath();cx.ellipse(x+(i%2?2:-2),F-6-i*11,16-i*3,6,0,0,6.29);cx.fill();}return;}
+    cx.fillStyle=col[0];cx.beginPath();cx.moveTo(x-30,F);cx.lineTo(x-20,F-14);cx.lineTo(x-4,F-20);cx.lineTo(x+10,F-12);cx.lineTo(x+20,F-18);cx.lineTo(x+32,F);cx.fill();cx.fillStyle=col[1];cx.beginPath();cx.moveTo(x-4,F-20);cx.lineTo(x+10,F-12);cx.lineTo(x-2,F);cx.lineTo(x-16,F);cx.fill();
+    if(k==='lavarock'){cx.strokeStyle=`rgba(255,120,40,${old?.25:.55+.2*Math.sin(t*3)})`;cx.lineWidth=1.5;cx.beginPath();cx.moveTo(x-20,F-6);cx.lineTo(x-6,F-12);cx.lineTo(x+8,F-6);cx.stroke();}return;}
+  if(k==='cobbles'){for(let i=0;i<6;i++){cx.fillStyle=i%2?'#4a4452':'#3a3442';cx.beginPath();cx.ellipse(x-30+i*12,F-3,6,4,0,0,6.29);cx.fill();}return;}
+  if(k==='bird'||k==='gull'){const fl=Math.sin(t*6)*4;cx.strokeStyle=k==='gull'?'#e8e8e8':'#4a3a30';cx.lineWidth=2;cx.beginPath();cx.moveTo(x-9,F-3*T-fl);cx.lineTo(x,F-3*T);cx.lineTo(x+9,F-3*T-fl);cx.stroke();cx.fillStyle='#5a5048';cx.fillRect(x-14,F-14,28,14);return;}// on a post
+  if(k==='sapling'||k==='pine'){const sn=k==='pine';cx.fillStyle='#4a3420';cx.fillRect(x-3,F-16,6,16);cx.fillStyle=sn?'#2a4a3a':'#3a6a34';for(let i=0;i<3;i++){cx.beginPath();cx.moveTo(x-20+i*4,F-14-i*16);cx.lineTo(x,F-40-i*16);cx.lineTo(x+20-i*4,F-14-i*16);cx.fill();if(sn){cx.fillStyle='#e8f0f8';cx.fillRect(x-12+i*3,F-18-i*16,24-i*6,3);cx.fillStyle='#2a4a3a';}}return;}
+  if(k==='log'){cx.fillStyle=old?'#4a3422':'#5a3e24';cx.beginPath();cx.ellipse(x,F-10,34,10,0,0,6.29);cx.fill();cx.fillStyle='#8a6a44';cx.beginPath();cx.ellipse(x+32,F-10,5,9,0,0,6.29);cx.fill();cx.fillStyle=old?'#8a8a5a':'#3e6a2e';cx.beginPath();cx.ellipse(x-8,F-19,14,4,0,0,6.29);cx.fill();return;}
+  if(k==='cone'){cx.fillStyle='#6a4428';for(let i=0;i<3;i++){cx.beginPath();cx.ellipse(x-14+i*14,F-5,5,7,i*.6,0,6.29);cx.fill();}return;}
+  if(k==='sand'){cx.fillStyle='#c8a870';cx.beginPath();cx.moveTo(x-40,F);cx.quadraticCurveTo(x-10,F-14,x+40,F);cx.fill();return;}
+  if(k==='shell'){cx.fillStyle=old?'#c8b8a8':'#f0d8c0';cx.beginPath();cx.moveTo(x-9,F);cx.quadraticCurveTo(x,F-18,x+9,F);cx.fill();cx.strokeStyle='#a08070';cx.lineWidth=1;cx.beginPath();for(let i=-1;i<=1;i++){cx.moveTo(x,F-1);cx.lineTo(x+i*6,F-12);}cx.stroke();cx.fillStyle='#e08060';cx.save();cx.translate(x+22,F-4);for(let i=0;i<5;i++){cx.rotate(1.2566);cx.fillRect(-2,0,4,8);}cx.restore();return;}
+  if(k==='anchor'){cx.save();cx.translate(x,F-4);cx.rotate(.5);cx.strokeStyle=old?'#4a3a2e':'#5a5e66';cx.lineWidth=5;cx.beginPath();cx.moveTo(0,-40);cx.lineTo(0,0);cx.moveTo(-16,-6);cx.quadraticCurveTo(0,8,16,-6);cx.moveTo(-10,-32);cx.lineTo(10,-32);cx.stroke();cx.restore();return;}
+  if(k==='buoy'){const bob=Math.sin(t*2)*2;cx.save();cx.translate(x,F-14+bob);cx.rotate(.25);cx.fillStyle='#c84a3a';cx.fillRect(-10,-20,20,26);cx.fillStyle='#e8e0d0';cx.fillRect(-10,-10,20,6);cx.fillStyle='#3a3e44';cx.fillRect(-2,-30,4,10);cx.restore();return;}
+  if(k==='ladder'){cx.strokeStyle='#8a6a44';cx.lineWidth=3;cx.beginPath();cx.moveTo(x-10,F-3*T);cx.lineTo(x-10,F);cx.moveTo(x+10,F-3*T);cx.lineTo(x+10,F);for(let y=F-3*T+10;y<F;y+=16){cx.moveTo(x-10,y);cx.lineTo(x+10,y);}cx.stroke();cx.fillStyle='#e8e0d0';cx.fillRect(x-22,F-3*T-22,44,18);cx.fillStyle='#2a4a8a';cx.font='bold 10px sans-serif';cx.textAlign='center';cx.fillText('DIVE ▾',x,F-3*T-9);return;}
+  if(k==='coral'){cx.strokeStyle=old?'#8a6a6a':'#e07a6a';cx.lineWidth=4;cx.lineCap='round';cx.beginPath();cx.moveTo(x,F);cx.lineTo(x,F-22);cx.lineTo(x-10,F-34);cx.moveTo(x,F-14);cx.lineTo(x+12,F-28);cx.moveTo(x+12,F-28);cx.lineTo(x+10,F-38);cx.stroke();cx.lineCap='butt';return;}
+  if(k==='steam'){cx.strokeStyle='#2a2a22';cx.lineWidth=3;cx.beginPath();cx.moveTo(x,F);cx.quadraticCurveTo(x-6,F-14,x+2,F-22);cx.stroke();for(let i=0;i<3;i++){const ph=(t*.5+i/3)%1;cx.fillStyle=`rgba(230,230,230,${.3*(1-ph)})`;cx.beginPath();cx.arc(x+Math.sin(ph*6+i)*6,F-10-ph*60,6+ph*10,0,6.29);cx.fill();}return;}
+  if(k==='glow'){const g=cx.createRadialGradient(x,F,0,x,F,70);g.addColorStop(0,`rgba(255,110,40,${.35+.1*Math.sin(t*2)})`);g.addColorStop(1,'rgba(255,110,40,0)');cx.fillStyle=g;cx.fillRect(x-70,F-70,140,70);return;}
+  if(k==='signpost'){cx.fillStyle='#5a3e24';cx.fillRect(x-3,F-56,6,56);cx.fillStyle='#8a6a44';cx.beginPath();cx.moveTo(x-20,F-54);cx.lineTo(x+22,F-54);cx.lineTo(x+30,F-45);cx.lineTo(x+22,F-36);cx.lineTo(x-20,F-36);cx.fill();cx.fillStyle='#2a1a10';cx.font='bold 10px sans-serif';cx.textAlign='center';cx.fillText('TOWN',x+2,F-41);return;}
+  if(k==='lamp'){cx.save();cx.translate(x,F);if(old)cx.rotate(-.35);cx.fillStyle='#2a2a30';cx.fillRect(-3,-70,6,70);cx.fillRect(-10,-74,20,6);cx.fillStyle=old?'#4a4430':`rgba(255,210,120,${.75+.2*Math.sin(t*4)})`;cx.fillRect(-7,-88,14,14);cx.restore();return;}
+  if(k==='snow'){cx.fillStyle=old?'rgba(230,238,246,.55)':'#e8f0f8';cx.beginPath();cx.moveTo(x-44,F);cx.quadraticCurveTo(x-10,F-16,x+44,F);cx.fill();return;}
+  if(k==='icicle'){cx.fillStyle='rgba(210,240,255,.8)';for(let i=0;i<3;i++){cx.beginPath();cx.moveTo(x-14+i*12,F);cx.lineTo(x-9+i*12,F-14-i*4);cx.lineTo(x-4+i*12,F);cx.fill();}cx.fillStyle='rgba(150,200,240,.4)';cx.beginPath();cx.ellipse(x,F-1,26,3,0,0,6.29);cx.fill();return;}
+  if(k==='mine'){cx.fillStyle='#4a3420';cx.fillRect(x-24,F-60,6,60);cx.fillRect(x+18,F-60,6,60);cx.fillRect(x-28,F-64,56,8);cx.fillStyle='#e8c070';cx.fillRect(x-3,F-54,6,8);const g=cx.createRadialGradient(x,F-50,0,x,F-50,40);g.addColorStop(0,'rgba(255,200,100,.3)');g.addColorStop(1,'rgba(255,200,100,0)');cx.fillStyle=g;cx.fillRect(x-40,F-90,80,80);return;}
+  if(k==='crystal'){const c=old?['#6a5a8a','#5a7a8a']:['#b48cff','#8ad6ff'];for(let i=0;i<3;i++){cx.fillStyle=c[i%2];cx.beginPath();cx.moveTo(x-14+i*12,F);cx.lineTo(x-10+i*12,F-18-i*6);cx.lineTo(x-4+i*12,F-24-i*6);cx.lineTo(x+i*12,F);cx.fill();}return;}
+  if(k==='banner'){cx.fillStyle='#3a3026';cx.fillRect(x-3,F-90,6,90);cx.fillStyle='#8a2a2a';cx.beginPath();cx.moveTo(x+3,F-88);cx.lineTo(x+34,F-88);cx.lineTo(x+34,F-50);cx.lineTo(x+18,F-58);cx.lineTo(x+3,F-50);cx.fill();cx.fillStyle='#e8c050';cx.beginPath();cx.arc(x+18,F-74,5,0,6.29);cx.fill();return;}}
+function drawPartArt(f,x0,x1,a,b,t){const sh=f.ownPar?0:(cam-x0)*.28;cx.save();cx.translate(sh,0);f(a-sh,b-sh,x0,x1+VW,t);cx.restore();}
+function drawSetBack(L,t){drawThresholds(L,t,0);const n=L.parts.length,FD=6*T,HF=FD/2,SL=LOWQ?3:16,V0=cam-60,V1=cam+VW+60;
+  const slices=(f,x0,x1,s0,dir)=>{for(let k=0;k<SL;k++){const sa=s0+k*FD/SL,sb=sa+FD/SL+.5;if(sb<V0||sa>V1)continue;const al=(k+.5)/SL;cx.save();cx.globalAlpha=dir>0?al:1-al;cx.beginPath();cx.rect(sa,-UP*T,sb-sa,(H+UP)*T);cx.clip();drawPartArt(f,x0,x1,sa,sb,t);cx.restore();}};
+  for(let i=0;i<n;i++){const pt=L.parts[i],f=bkFor(L,pt);if(!f)continue;
+    const x0=pt.x0*T,x1=(i+1<n?L.parts[i+1].x0:L.W)*T,pv=i>0&&bkFor(L,L.parts[i-1]),nx=i+1<n&&bkFor(L,L.parts[i+1]);
+    // each part is solid away from its seams; across a seam it fades out while the next one fades in
+    const m0=pv?x0+HF:x0,m1=nx?x1-HF:x1,a=Math.max(m0,V0),b=Math.min(m1,V1);
+    if(a<b){cx.save();cx.beginPath();cx.rect(m0,-UP*T,m1-m0,(H+UP)*T);cx.clip();drawPartArt(f,x0,x1,a,b,t);cx.restore();}
+    if(pv)slices(f,x0,x1,x0-HF,1);if(nx)slices(f,x0,x1,x1-HF,-1);}
+  // a light haze over the whole backdrop, so it reads as further away than the things you can touch
+  const a=cam-60,b=cam+VW+60;if(L.parts.some(pt=>bkFor(L,pt)&&!bkFor(L,pt).ownPar)){cx.fillStyle='rgba(10,12,16,.16)';for(let i=0;i<n;i++){const pt=L.parts[i],f=bkFor(L,pt);if(!f||f.ownPar)continue;const x0=pt.x0*T,x1=(i+1<n?L.parts[i+1].x0:L.W)*T,qa=Math.max(x0,a),qb=Math.min(x1,b);if(qa<qb)cx.fillRect(qa,2*T,qb-qa,11*T);}}
+  drawGroundLine(L,a,b);drawLinks(L,t);drawThresholds(L,t,1);}
 // ---- spikes shaped like the place they are in (same footprint as the plain triangles, so hits are unchanged)
 const SKIN_OF={galesky:'thorn',training:'tri',room:'tri',assembly:'gear',machine:'gear',beltyard:'gear',grinder:'gear',press:'gear',leak:'nail',scrap:'nail',vinefactory:'thorn',scrapsky:'nail',mossgears:'gear',compactor:'gear',
  greendoor:'thorn',wildgrass:'thorn',thicket:'thorn',thornwall:'thorn',roots:'thorn',cliff:'rock',echo:'rock',narrow:'rock',cliffjump:'rock',rockpile:'rock',gorge:'rock',ancient:'thorn',hollow:'thorn',darkwood:'thorn',
@@ -3016,16 +3137,25 @@ function drawHerald(h,x,F,top,t){const k=h[0];
 // ---- near layer: dark silhouettes in front of the play area that rush past faster than the floor, so the
 // world reads in depth. They live at the very top and bottom edges and stay see-through, so the cube and every
 // hazard stay in clear view.
-const NEAR={walls:'factory',crusher:'factory',decay:'factory',rust:'factory',meadow:'grass',bramble:'grass',ravine:'rock',condor:'rock',forest:'forest',rot:'forest'};
-function drawNear(L,t){const k=NEAR[L.id];if(!k||LOWQ)return;const sp=1.45,sh=-cam*(sp-1),F=13*T,top=2*T;cx.save();cx.translate(sh,0);
-  const a=cam-sh-60,b=cam-sh+VW+60;cx.globalAlpha=.85;
-  if(k==='factory'){for(let n=Math.floor(a/260);n*260<b;n++){const x=n*260+(((n*97)%120+120)%120),h=30+(((n*53)%70+70)%70);cx.fillStyle='#07080a';cx.fillRect(x,top-T,12,h+T);if(n%3===0){for(let y=top;y<top+h+40;y+=12)cx.fillRect(x+40,y,6,8);}}
-    for(let n=Math.floor(a/700);n*700<b;n++){const x=n*700+300;cx.fillStyle='#07080a';cx.fillRect(x,F+12,180,40);cx.fillRect(x+20,F+2,10,20);cx.fillRect(x+150,F+2,10,20);}}
-  else if(k==='grass'){cx.strokeStyle='#0c1a0a';cx.lineCap='round';for(let n=Math.floor(a/14);n*14<b;n++){const x=n*14,h=26+(((n*37)%40+40)%40),sw=Math.sin(t*1.5+n*.7)*6;cx.lineWidth=4;cx.beginPath();cx.moveTo(x,F+50);cx.quadraticCurveTo(x+sw*.5,F+50-h*.6,x+sw,F+50-h);cx.stroke();}cx.lineCap='butt';}
-  else if(k==='rock'){for(let n=Math.floor(a/420);n*420<b;n++){const x=n*420+(((n*131)%160+160)%160);cx.fillStyle='#120a0a';cx.beginPath();cx.moveTo(x-90,F+60);cx.lineTo(x-50,F+14);cx.lineTo(x-10,F+24);cx.lineTo(x+30,F+4);cx.lineTo(x+80,F+60);cx.fill();}}
-  else if(k==='forest'){for(let n=Math.floor(a/900);n*900<b;n++){const x=n*900+(((n*211)%300+300)%300);cx.globalAlpha=.55;cx.fillStyle='#050805';cx.fillRect(x,-UP*T,26,16*T+UP*T);cx.globalAlpha=.85;}
-    for(let n=Math.floor(a/18);n*18<b;n++){const x=n*18,h=14+(((n*29)%22+22)%22);cx.fillStyle='#060a05';cx.beginPath();cx.ellipse(x,F+30-h*.3,10,h*.6,0,0,6.29);cx.fill();}
-    for(let n=Math.floor(a/120);n*120<b;n++){const x=n*120+(((n*41)%60+60)%60),y=top-8+(((n*17)%14+14)%14);cx.fillStyle='#060a05';cx.beginPath();cx.ellipse(x,y,34,14,0,0,6.29);cx.fill();}}
+const NEAR={walls:'factory',crusher:'factory',decay:'factory',rust:'factory',meadow:'grass',bramble:'grass',ravine:'rock',condor:'rock',forest:'forest',rot:'forest',beach:'shore',tide:'shore'};
+// The foreground is closer than the floor, so it passes faster (1.45x). Everything in it grows up from the bottom
+// edge of the screen or hangs down from the top edge: nothing floats. It stays below the floor line and above the
+// ceiling line, except a few tall things that run the full height, so it never covers where you play.
+function drawNear(L,t){const k=NEAR[L.id];if(!k||LOWQ)return;const sp=1.45,sh=-cam*(sp-1),F=13*T,top=2*T,BOT=(H+1)*T,TOPE=-UP*T;cx.save();cx.translate(sh,0);
+  const a=cam-sh-60,b=cam-sh+VW+60,C='#05070a';cx.globalAlpha=.9;
+  const band=(y0,col,bump,step)=>{cx.fillStyle=col;cx.beginPath();cx.moveTo(a-step,BOT);for(let x=Math.floor(a/step)*step-step;x<b+step;x+=step)cx.lineTo(x,y0-gh(x/step+.3)*bump);cx.lineTo(b+step,BOT);cx.fill();};
+  const tall=(gap,w,col)=>{for(let n=Math.floor(a/gap);n*gap<b;n++){const x=n*gap+gh(n+7)*gap*.5;cx.fillStyle=col;cx.fillRect(x,TOPE,w,BOT-TOPE);}};
+  if(k==='factory'){band(F+34,C,6,80);cx.fillStyle=C;for(let x=Math.floor(a/140)*140;x<b;x+=140)cx.fillRect(x,F+14,8,40);cx.fillRect(a,F+14,b-a,6);// a handrail in front of the floor
+    tall(1100,30,'rgba(5,7,10,.75)');
+    for(let n=Math.floor(a/330);n*330<b;n++){const x=n*330+gh(n)*120,l=18+gh(n+2)*26;cx.fillStyle=C;for(let y=TOPE;y<top+l-10;y+=10)cx.fillRect(x,y,4,7);cx.fillRect(x-4,top+l-10,12,4);cx.fillRect(x+6,top+l-10,3,10);}}// chains hanging from above
+  else if(k==='grass'){band(F+46,'#081206',4,40);cx.strokeStyle='#0c1a0a';cx.lineCap='round';cx.lineWidth=4;cx.beginPath();for(let n=Math.floor(a/14);n*14<b;n++){const x=n*14,h=22+gh(n)*30,sw=Math.sin(t*1.5+n*.7)*6;cx.moveTo(x,F+50);cx.quadraticCurveTo(x+sw*.5,F+50-h*.6,x+sw,F+50-h);}cx.stroke();cx.lineCap='butt';}
+  else if(k==='rock'){band(F+40,'#100a0a',22,70);}
+  else if(k==='forest'){band(F+40,'#050805',8,30);tall(900,26,'rgba(5,8,5,.6)');
+    cx.strokeStyle='#060a05';cx.lineWidth=3;cx.fillStyle='#060a05';for(let n=Math.floor(a/60);n*60<b;n++){const x=n*60+gh(n)*30,h=20+gh(n+1)*26;cx.beginPath();cx.moveTo(x,F+44);cx.quadraticCurveTo(x+6,F+44-h,x+18,F+40-h);cx.stroke();}// ferns
+    for(let n=Math.floor(a/150);n*150<b;n++){const x=n*150+gh(n+3)*60,l=10+gh(n+4)*22;cx.beginPath();cx.moveTo(x,TOPE);cx.lineTo(x,top+l-6);cx.stroke();cx.beginPath();cx.ellipse(x,top+l,9,6,0,0,6.29);cx.fill();}// vines with leaves, hanging from the canopy
+    cx.fillRect(a,TOPE,b-a,top-TOPE-6);}
+  else if(k==='shore'){band(F+42,'#2a2014',10,90);cx.fillStyle='#1a120a';for(let n=Math.floor(a/520);n*520<b;n++){const x=n*520+gh(n)*160;cx.fillRect(x,F+6,12,BOT-F);cx.fillRect(x+300,F+14,12,BOT-F);cx.strokeStyle='#1a120a';cx.lineWidth=2;cx.beginPath();cx.moveTo(x+6,F+12);cx.quadraticCurveTo(x+156,F+34,x+306,F+20);cx.stroke();}// old rope posts in the sand
+    cx.strokeStyle='#243218';cx.lineWidth=2;cx.beginPath();for(let n=Math.floor(a/46);n*46<b;n++){const x=n*46+gh(n)*20,h=14+gh(n+1)*18,sw=Math.sin(t*1.2+n)*3;for(let j=-1;j<=1;j++){cx.moveTo(x,F+46);cx.quadraticCurveTo(x+j*3,F+46-h*.6,x+j*8+sw,F+46-h);}}cx.stroke();}
   cx.restore();}
 // ---- art for every part's set piece (SEG.piece). Each entry draws its part's name into the world:
 // the solid blocks / roof / pits of the layout are dressed as the thing, and the open air around
